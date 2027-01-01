@@ -5,6 +5,7 @@ Este repositorio contiene el backend del Sistema de Gestión Escolar ELY.
 
 El sistema permitirá gestionar:
 - Usuarios y roles: administrador, profesor y alumno.
+- Instituciones y pertenencias de usuarios a una o más instituciones.
 - Grados y secciones.
 - Cursos y asignaciones de profesores.
 - Temas y materiales educativos.
@@ -33,6 +34,7 @@ No implementar microservicios sin una decisión arquitectónica documentada.
 
 ## 4. Base de datos
 - Prisma será responsable del esquema y las migraciones.
+- El modelo multiinstitución aprobado está documentado en [docs/arquitectura/0001-multiinstitucion.md](docs/arquitectura/0001-multiinstitucion.md).
 - No modificar la base de datos manualmente para cambios estructurales.
 - Toda modificación del esquema debe incluir su migración.
 - Proteger las relaciones y restricciones de integridad.
