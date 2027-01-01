@@ -1,5 +1,6 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { hashPassword } from '../auth/password-hasher.js';
+import { withUniqueConflict } from '../common/unique-conflict.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 export interface InstitutionSummary {
@@ -37,54 +38,56 @@ export class ManagementRepository {
     adminPassword: string;
   }) {
     const passwordHash = await hashPassword(input.adminPassword);
-    return this.prisma.db.transaction(async (tx) => {
-      const existingInstitution = await tx.orm.public.Institution.where({
-        slug: input.slug,
-      })
-        .select('id')
-        .first();
-      if (existingInstitution) {
-        throw new ConflictException('Institution slug already exists.');
-      }
+    return withUniqueConflict(() =>
+      this.prisma.db.transaction(async (tx) => {
+        const existingInstitution = await tx.orm.public.Institution.where({
+          slug: input.slug,
+        })
+          .select('id')
+          .first();
+        if (existingInstitution) {
+          throw new ConflictException('Institution slug already exists.');
+        }
 
-      const existingUser = await tx.orm.public.User.where({
-        email: input.adminEmail,
-      })
-        .select('id', 'fullName', 'passwordHash')
-        .first();
-      if (existingUser && !existingUser.passwordHash) {
-        throw new ConflictException(
-          'Email already exists without a staff credential.',
-        );
-      }
-
-      const user =
-        existingUser ??
-        (await tx.orm.public.User.select('id').create({
+        const existingUser = await tx.orm.public.User.where({
           email: input.adminEmail,
-          fullName: input.adminFullName,
-          passwordHash,
-        }));
-      const institution = await tx.orm.public.Institution.create({
-        name: input.name,
-        slug: input.slug,
-      });
-      const membership = await tx.orm.public.Membership.create({
-        institutionId: institution.id,
-        userId: user.id,
-      });
-      await tx.orm.public.MembershipRole.create({
-        institutionId: institution.id,
-        membershipId: membership.id,
-        role: 'admin',
-      });
-      return {
-        institutionId: institution.id,
-        adminUserId: user.id,
-        membershipId: membership.id,
-        linkedExistingUser: Boolean(existingUser),
-      };
-    });
+        })
+          .select('id', 'fullName', 'passwordHash')
+          .first();
+        if (existingUser && !existingUser.passwordHash) {
+          throw new ConflictException(
+            'Email already exists without a staff credential.',
+          );
+        }
+
+        const user =
+          existingUser ??
+          (await tx.orm.public.User.select('id').create({
+            email: input.adminEmail,
+            fullName: input.adminFullName,
+            passwordHash,
+          }));
+        const institution = await tx.orm.public.Institution.create({
+          name: input.name,
+          slug: input.slug,
+        });
+        const membership = await tx.orm.public.Membership.create({
+          institutionId: institution.id,
+          userId: user.id,
+        });
+        await tx.orm.public.MembershipRole.create({
+          institutionId: institution.id,
+          membershipId: membership.id,
+          role: 'admin',
+        });
+        return {
+          institutionId: institution.id,
+          adminUserId: user.id,
+          membershipId: membership.id,
+          linkedExistingUser: Boolean(existingUser),
+        };
+      }),
+    );
   }
 
   async listInstitutions(): Promise<InstitutionSummary[]> {
@@ -104,55 +107,57 @@ export class ManagementRepository {
     input: { email: string; fullName: string; password: string },
   ) {
     const passwordHash = await hashPassword(input.password);
-    return this.prisma.db.transaction(async (tx) => {
-      const existingUser = await tx.orm.public.User.where({
-        email: input.email,
-      })
-        .select('id', 'fullName', 'passwordHash')
-        .first();
-      if (existingUser && !existingUser.passwordHash) {
-        throw new ConflictException(
-          'Email already exists without a staff credential.',
-        );
-      }
-
-      const user =
-        existingUser ??
-        (await tx.orm.public.User.select('id').create({
+    return withUniqueConflict(() =>
+      this.prisma.db.transaction(async (tx) => {
+        const existingUser = await tx.orm.public.User.where({
           email: input.email,
-          fullName: input.fullName,
-          passwordHash,
-        }));
-      const existingMembership = await tx.orm.public.Membership.where({
-        institutionId,
-        userId: user.id,
-      })
-        .include('roles')
-        .first();
-      if (existingMembership?.roles.some((role) => role.role === 'teacher')) {
-        throw new ConflictException(
-          'This person is already a teacher in this institution.',
-        );
-      }
-      const membership =
-        existingMembership ??
-        (await tx.orm.public.Membership.create({
+        })
+          .select('id', 'fullName', 'passwordHash')
+          .first();
+        if (existingUser && !existingUser.passwordHash) {
+          throw new ConflictException(
+            'Email already exists without a staff credential.',
+          );
+        }
+
+        const user =
+          existingUser ??
+          (await tx.orm.public.User.select('id').create({
+            email: input.email,
+            fullName: input.fullName,
+            passwordHash,
+          }));
+        const existingMembership = await tx.orm.public.Membership.where({
           institutionId,
           userId: user.id,
-        }));
-      await tx.orm.public.MembershipRole.create({
-        institutionId,
-        membershipId: membership.id,
-        role: 'teacher',
-      });
-      return {
-        membershipId: membership.id,
-        userId: user.id,
-        email: input.email,
-        fullName: existingUser ? existingUser.fullName : input.fullName,
-        linkedExistingUser: Boolean(existingUser),
-      };
-    });
+        })
+          .include('roles')
+          .first();
+        if (existingMembership?.roles.some((role) => role.role === 'teacher')) {
+          throw new ConflictException(
+            'This person is already a teacher in this institution.',
+          );
+        }
+        const membership =
+          existingMembership ??
+          (await tx.orm.public.Membership.create({
+            institutionId,
+            userId: user.id,
+          }));
+        await tx.orm.public.MembershipRole.create({
+          institutionId,
+          membershipId: membership.id,
+          role: 'teacher',
+        });
+        return {
+          membershipId: membership.id,
+          userId: user.id,
+          email: input.email,
+          fullName: existingUser ? existingUser.fullName : input.fullName,
+          linkedExistingUser: Boolean(existingUser),
+        };
+      }),
+    );
   }
 
   async createStudent(
@@ -160,39 +165,41 @@ export class ManagementRepository {
     input: { fullName: string; username: string; password: string },
   ) {
     const passwordHash = await hashPassword(input.password);
-    return this.prisma.db.transaction(async (tx) => {
-      const duplicate = await tx.orm.public.Membership.where({
-        institutionId,
-        username: input.username,
-      })
-        .select('id')
-        .first();
-      if (duplicate) {
-        throw new ConflictException(
-          'Username already exists in this institution.',
-        );
-      }
-      const user = await tx.orm.public.User.select('id').create({
-        fullName: input.fullName,
-        passwordHash,
-      });
-      const membership = await tx.orm.public.Membership.create({
-        institutionId,
-        userId: user.id,
-        username: input.username,
-      });
-      await tx.orm.public.MembershipRole.create({
-        institutionId,
-        membershipId: membership.id,
-        role: 'student',
-      });
-      return {
-        membershipId: membership.id,
-        userId: user.id,
-        username: input.username,
-        fullName: input.fullName,
-      };
-    });
+    return withUniqueConflict(() =>
+      this.prisma.db.transaction(async (tx) => {
+        const duplicate = await tx.orm.public.Membership.where({
+          institutionId,
+          username: input.username,
+        })
+          .select('id')
+          .first();
+        if (duplicate) {
+          throw new ConflictException(
+            'Username already exists in this institution.',
+          );
+        }
+        const user = await tx.orm.public.User.select('id').create({
+          fullName: input.fullName,
+          passwordHash,
+        });
+        const membership = await tx.orm.public.Membership.create({
+          institutionId,
+          userId: user.id,
+          username: input.username,
+        });
+        await tx.orm.public.MembershipRole.create({
+          institutionId,
+          membershipId: membership.id,
+          role: 'student',
+        });
+        return {
+          membershipId: membership.id,
+          userId: user.id,
+          username: input.username,
+          fullName: input.fullName,
+        };
+      }),
+    );
   }
 
   async listTeachers(institutionId: string): Promise<StaffSummary[]> {

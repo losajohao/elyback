@@ -4,6 +4,22 @@
   "target": "postgres",
   "profileHash": "920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7",
   "roots": {
+    "academic_years": {
+      "model": "AcademicYear",
+      "namespace": "public"
+    },
+    "courses": {
+      "model": "Course",
+      "namespace": "public"
+    },
+    "enrollments": {
+      "model": "Enrollment",
+      "namespace": "public"
+    },
+    "grades": {
+      "model": "Grade",
+      "namespace": "public"
+    },
     "institutions": {
       "model": "Institution",
       "namespace": "public"
@@ -16,8 +32,16 @@
       "model": "Membership",
       "namespace": "public"
     },
+    "sections": {
+      "model": "Section",
+      "namespace": "public"
+    },
     "sessions": {
       "model": "Session",
+      "namespace": "public"
+    },
+    "teaching_assignments": {
+      "model": "TeachingAssignment",
       "namespace": "public"
     },
     "users": {
@@ -74,6 +98,496 @@
           }
         },
         "models": {
+          "AcademicYear": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "institutionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "year": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "enrollments": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "academicYearId"
+                  ]
+                },
+                "to": {
+                  "model": "Enrollment",
+                  "namespace": "public"
+                }
+              },
+              "institution": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "institutionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Institution",
+                  "namespace": "public"
+                }
+              },
+              "sections": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "academicYearId"
+                  ]
+                },
+                "to": {
+                  "model": "Section",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "institutionId": {
+                  "column": "institution_id"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                },
+                "year": {
+                  "column": "year"
+                }
+              },
+              "namespaceId": "public",
+              "table": "academic_years"
+            }
+          },
+          "Course": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "institutionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "institution": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "institutionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Institution",
+                  "namespace": "public"
+                }
+              },
+              "teachingAssignments": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "courseId"
+                  ]
+                },
+                "to": {
+                  "model": "TeachingAssignment",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "institutionId": {
+                  "column": "institution_id"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "courses"
+            }
+          },
+          "Enrollment": {
+            "fields": {
+              "academicYearId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "institutionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "sectionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "studentMembershipId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "academicYear": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "academicYearId"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AcademicYear",
+                  "namespace": "public"
+                }
+              },
+              "institution": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "institutionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Institution",
+                  "namespace": "public"
+                }
+              },
+              "section": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "academicYearId",
+                    "sectionId"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "academicYearId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Section",
+                  "namespace": "public"
+                }
+              },
+              "studentMembership": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "studentMembershipId"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Membership",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "academicYearId": {
+                  "column": "academic_year_id"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "institutionId": {
+                  "column": "institution_id"
+                },
+                "sectionId": {
+                  "column": "section_id"
+                },
+                "studentMembershipId": {
+                  "column": "student_membership_id"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "enrollments"
+            }
+          },
+          "Grade": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "institutionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "position": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "institution": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "institutionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Institution",
+                  "namespace": "public"
+                }
+              },
+              "sections": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "gradeId"
+                  ]
+                },
+                "to": {
+                  "model": "Section",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "institutionId": {
+                  "column": "institution_id"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "position": {
+                  "column": "position"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "grades"
+            }
+          },
           "Institution": {
             "fields": {
               "createdAt": {
@@ -132,6 +646,66 @@
               }
             },
             "relations": {
+              "academicYears": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "institutionId"
+                  ]
+                },
+                "to": {
+                  "model": "AcademicYear",
+                  "namespace": "public"
+                }
+              },
+              "courses": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "institutionId"
+                  ]
+                },
+                "to": {
+                  "model": "Course",
+                  "namespace": "public"
+                }
+              },
+              "enrollments": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "institutionId"
+                  ]
+                },
+                "to": {
+                  "model": "Enrollment",
+                  "namespace": "public"
+                }
+              },
+              "grades": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "institutionId"
+                  ]
+                },
+                "to": {
+                  "model": "Grade",
+                  "namespace": "public"
+                }
+              },
               "memberships": {
                 "cardinality": "1:N",
                 "on": {
@@ -144,6 +718,36 @@
                 },
                 "to": {
                   "model": "Membership",
+                  "namespace": "public"
+                }
+              },
+              "sections": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "institutionId"
+                  ]
+                },
+                "to": {
+                  "model": "Section",
+                  "namespace": "public"
+                }
+              },
+              "teachingAssignments": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "institutionId"
+                  ]
+                },
+                "to": {
+                  "model": "TeachingAssignment",
                   "namespace": "public"
                 }
               }
@@ -238,6 +842,23 @@
               }
             },
             "relations": {
+              "enrollments": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "studentMembershipId"
+                  ]
+                },
+                "to": {
+                  "model": "Enrollment",
+                  "namespace": "public"
+                }
+              },
               "institution": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -283,6 +904,23 @@
                 },
                 "to": {
                   "model": "Session",
+                  "namespace": "public"
+                }
+              },
+              "teachingAssignments": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "teacherMembershipId"
+                  ]
+                },
+                "to": {
+                  "model": "TeachingAssignment",
                   "namespace": "public"
                 }
               },
@@ -410,6 +1048,182 @@
               "table": "membership_roles"
             }
           },
+          "Section": {
+            "fields": {
+              "academicYearId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "gradeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "institutionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "academicYear": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "academicYearId"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AcademicYear",
+                  "namespace": "public"
+                }
+              },
+              "enrollments": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "academicYearId",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "academicYearId",
+                    "sectionId"
+                  ]
+                },
+                "to": {
+                  "model": "Enrollment",
+                  "namespace": "public"
+                }
+              },
+              "grade": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "gradeId"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Grade",
+                  "namespace": "public"
+                }
+              },
+              "institution": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "institutionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Institution",
+                  "namespace": "public"
+                }
+              },
+              "teachingAssignments": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "sectionId"
+                  ]
+                },
+                "to": {
+                  "model": "TeachingAssignment",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "academicYearId": {
+                  "column": "academic_year_id"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "gradeId": {
+                  "column": "grade_id"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "institutionId": {
+                  "column": "institution_id"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "sections"
+            }
+          },
           "Session": {
             "fields": {
               "createdAt": {
@@ -518,6 +1332,164 @@
               },
               "namespaceId": "public",
               "table": "sessions"
+            }
+          },
+          "TeachingAssignment": {
+            "fields": {
+              "courseId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "institutionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "sectionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "teacherMembershipId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "course": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "courseId"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Course",
+                  "namespace": "public"
+                }
+              },
+              "institution": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "institutionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Institution",
+                  "namespace": "public"
+                }
+              },
+              "section": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "sectionId"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Section",
+                  "namespace": "public"
+                }
+              },
+              "teacherMembership": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "teacherMembershipId"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Membership",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "courseId": {
+                  "column": "course_id"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "institutionId": {
+                  "column": "institution_id"
+                },
+                "sectionId": {
+                  "column": "section_id"
+                },
+                "teacherMembershipId": {
+                  "column": "teacher_membership_id"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "teaching_assignments"
             }
           },
           "User": {
@@ -647,6 +1619,26 @@
       "public": {
         "entries": {
           "rls": {
+            "academic_years": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "academic_years"
+            },
+            "courses": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "courses"
+            },
+            "enrollments": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "enrollments"
+            },
+            "grades": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "grades"
+            },
             "institutions": {
               "kind": "rls",
               "namespaceId": "public",
@@ -662,10 +1654,20 @@
               "namespaceId": "public",
               "tableName": "memberships"
             },
+            "sections": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "sections"
+            },
             "sessions": {
               "kind": "rls",
               "namespaceId": "public",
               "tableName": "sessions"
+            },
+            "teaching_assignments": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "teaching_assignments"
             },
             "users": {
               "kind": "rls",
@@ -674,6 +1676,468 @@
             }
           },
           "table": {
+            "academic_years": {
+              "checks": [
+                {
+                  "expression": "year >= 2000 AND year <= 2100",
+                  "name": "academic_years_year_range_54f8f1af",
+                  "prefix": "academic_years_year_range"
+                }
+              ],
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "institution_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "year": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "institution_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "academic_years"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "institutions"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "institution_id",
+                    "id"
+                  ]
+                },
+                {
+                  "columns": [
+                    "institution_id",
+                    "year"
+                  ]
+                }
+              ]
+            },
+            "courses": {
+              "checks": [
+                {
+                  "expression": "btrim(name) <> ''",
+                  "name": "courses_name_nonblank_00a4830a",
+                  "prefix": "courses_name_nonblank"
+                }
+              ],
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "institution_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "institution_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "courses"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "institutions"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "institution_id",
+                    "id"
+                  ]
+                },
+                {
+                  "columns": [
+                    "institution_id",
+                    "name"
+                  ]
+                }
+              ]
+            },
+            "enrollments": {
+              "columns": {
+                "academic_year_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "institution_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "section_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "student_membership_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "enrollments_institution_id_academic_year_id_idx_5296c406"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "institution_id",
+                      "academic_year_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "enrollments"
+                  },
+                  "target": {
+                    "columns": [
+                      "institution_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "academic_years"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "enrollments_institution_id_academic_year_id_section_id_df4bd78d"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "institution_id",
+                      "academic_year_id",
+                      "section_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "enrollments"
+                  },
+                  "target": {
+                    "columns": [
+                      "institution_id",
+                      "academic_year_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "sections"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "enrollments_institution_id_student_membership_id_idx_c95af831"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "institution_id",
+                      "student_membership_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "enrollments"
+                  },
+                  "target": {
+                    "columns": [
+                      "institution_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "memberships"
+                  }
+                },
+                {
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "institution_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "enrollments"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "institutions"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "institution_id",
+                    "academic_year_id"
+                  ],
+                  "name": "enrollments_institution_id_academic_year_id_idx_5296c406",
+                  "prefix": "enrollments_institution_id_academic_year_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "institution_id",
+                    "academic_year_id",
+                    "section_id"
+                  ],
+                  "name": "enrollments_institution_id_academic_year_id_section_id_df4bd78d",
+                  "prefix": "enrollments_institution_id_academic_year_id_section_id",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "institution_id",
+                    "student_membership_id"
+                  ],
+                  "name": "enrollments_institution_id_student_membership_id_idx_c95af831",
+                  "prefix": "enrollments_institution_id_student_membership_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "institution_id",
+                    "academic_year_id",
+                    "student_membership_id"
+                  ]
+                },
+                {
+                  "columns": [
+                    "institution_id",
+                    "id"
+                  ]
+                }
+              ]
+            },
+            "grades": {
+              "checks": [
+                {
+                  "expression": "btrim(name) <> ''",
+                  "name": "grades_name_nonblank_00a4830a",
+                  "prefix": "grades_name_nonblank"
+                }
+              ],
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "institution_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "position": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "institution_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "grades"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "institutions"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "institution_id",
+                    "id"
+                  ]
+                },
+                {
+                  "columns": [
+                    "institution_id",
+                    "name"
+                  ]
+                }
+              ]
+            },
             "institutions": {
               "checks": [
                 {
@@ -998,6 +2462,177 @@
                 }
               ]
             },
+            "sections": {
+              "checks": [
+                {
+                  "expression": "btrim(name) <> ''",
+                  "name": "sections_name_nonblank_00a4830a",
+                  "prefix": "sections_name_nonblank"
+                }
+              ],
+              "columns": {
+                "academic_year_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "grade_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "institution_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "sections_institution_id_academic_year_id_idx_5296c406"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "institution_id",
+                      "academic_year_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "sections"
+                  },
+                  "target": {
+                    "columns": [
+                      "institution_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "academic_years"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "sections_institution_id_grade_id_idx_3418d721"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "institution_id",
+                      "grade_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "sections"
+                  },
+                  "target": {
+                    "columns": [
+                      "institution_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "grades"
+                  }
+                },
+                {
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "institution_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "sections"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "institutions"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "institution_id",
+                    "academic_year_id"
+                  ],
+                  "name": "sections_institution_id_academic_year_id_idx_5296c406",
+                  "prefix": "sections_institution_id_academic_year_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "institution_id",
+                    "grade_id"
+                  ],
+                  "name": "sections_institution_id_grade_id_idx_3418d721",
+                  "prefix": "sections_institution_id_grade_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "institution_id",
+                    "academic_year_id",
+                    "grade_id",
+                    "name"
+                  ]
+                },
+                {
+                  "columns": [
+                    "institution_id",
+                    "academic_year_id",
+                    "id"
+                  ]
+                },
+                {
+                  "columns": [
+                    "institution_id",
+                    "id"
+                  ]
+                }
+              ]
+            },
             "sessions": {
               "columns": {
                 "created_at": {
@@ -1110,6 +2745,194 @@
                 {
                   "columns": [
                     "token_hash"
+                  ]
+                }
+              ]
+            },
+            "teaching_assignments": {
+              "columns": {
+                "course_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "institution_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "section_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "teacher_membership_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "teaching_assignments_institution_id_course_id_idx_6d93cc5c"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "institution_id",
+                      "course_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "teaching_assignments"
+                  },
+                  "target": {
+                    "columns": [
+                      "institution_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "courses"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "teaching_assignments_institution_id_section_id_idx_73739b17"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "institution_id",
+                      "section_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "teaching_assignments"
+                  },
+                  "target": {
+                    "columns": [
+                      "institution_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "sections"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "teaching_assignments_institution_id_teacher_membership_b4b4ba79"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "institution_id",
+                      "teacher_membership_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "teaching_assignments"
+                  },
+                  "target": {
+                    "columns": [
+                      "institution_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "memberships"
+                  }
+                },
+                {
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "institution_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "teaching_assignments"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "institutions"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "institution_id",
+                    "course_id"
+                  ],
+                  "name": "teaching_assignments_institution_id_course_id_idx_6d93cc5c",
+                  "prefix": "teaching_assignments_institution_id_course_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "institution_id",
+                    "section_id"
+                  ],
+                  "name": "teaching_assignments_institution_id_section_id_idx_73739b17",
+                  "prefix": "teaching_assignments_institution_id_section_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "institution_id",
+                    "teacher_membership_id"
+                  ],
+                  "name": "teaching_assignments_institution_id_teacher_membership_b4b4ba79",
+                  "prefix": "teaching_assignments_institution_id_teacher_membership",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "institution_id",
+                    "id"
+                  ]
+                },
+                {
+                  "columns": [
+                    "institution_id",
+                    "section_id",
+                    "course_id",
+                    "teacher_membership_id"
                   ]
                 }
               ]
@@ -1227,12 +3050,140 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "478e9f7df0e5a2806c241705f781d76a46436efc33098c97dcebc08ac0e3dc12"
+    "storageHash": "a6eef78d1edcc9ae63f6cf8bb3ec78e62d3c1b00b4912ccc5ec2b51b9349bbfa"
   },
   "execution": {
-    "executionHash": "9d5143d6ed4a26876a91a64a8d2afb9f728d911978bbcd111f1439e7c859aefe",
+    "executionHash": "a9a4d992ef815db907b9de3e5a9d5c543f43dfd8f8b79b407088a75c18e3a6c2",
     "mutations": {
       "defaults": [
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "academic_years",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "academic_years",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "courses",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "courses",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "enrollments",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "enrollments",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "grades",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "grades",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
         {
           "onCreate": {
             "id": "uuidv7",
@@ -1293,6 +3244,38 @@
           },
           "ref": {
             "entry": "memberships",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "sections",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "sections",
             "field": "updated_at",
             "namespace": "public"
           }
@@ -1305,6 +3288,38 @@
           "ref": {
             "entry": "sessions",
             "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "teaching_assignments",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "teaching_assignments",
+            "field": "updated_at",
             "namespace": "public"
           }
         },

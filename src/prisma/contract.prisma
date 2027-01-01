@@ -43,6 +43,12 @@ model Institution {
   slug        String            @unique
   status      InstitutionStatus @default(active)
   memberships Membership[]
+  academicYears AcademicYear[]
+  grades Grade[]
+  courses Course[]
+  sections Section[]
+  teachingAssignments TeachingAssignment[]
+  enrollments Enrollment[]
   +Timestamps
 
   @@check(expression: sql`slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`, name: "institutions_slug_format")
@@ -82,6 +88,8 @@ model Membership {
   username      String?
   roles         MembershipRole[]
   sessions      Session[]
+  teachingAssignments TeachingAssignment[]
+  enrollments   Enrollment[]
   +Timestamps
 
   @@unique([institutionId, userId])
@@ -119,5 +127,109 @@ model MembershipRole {
 
   @@id([membershipId, role])
   @@map("membership_roles")
+  @@rls
+}
+
+model AcademicYear {
+  id            Uuid        @id @onCreate(uuid(7))
+  institutionId Uuid        @map("institution_id")
+  institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Restrict, index: false)
+  year          Int
+  sections      Section[]
+  enrollments   Enrollment[]
+  +Timestamps
+
+  @@unique([institutionId, id])
+  @@unique([institutionId, year])
+  @@check(expression: sql`year >= 2000 AND year <= 2100`, name: "academic_years_year_range")
+  @@map("academic_years")
+  @@rls
+}
+
+model Grade {
+  id            Uuid        @id @onCreate(uuid(7))
+  institutionId Uuid        @map("institution_id")
+  institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Restrict, index: false)
+  name          String
+  position      Int
+  sections      Section[]
+  +Timestamps
+
+  @@unique([institutionId, id])
+  @@unique([institutionId, name])
+  @@check(expression: sql`btrim(name) <> ''`, name: "grades_name_nonblank")
+  @@map("grades")
+  @@rls
+}
+
+model Course {
+  id                   Uuid                @id @onCreate(uuid(7))
+  institutionId        Uuid                @map("institution_id")
+  institution          Institution         @relation(fields: [institutionId], references: [id], onDelete: Restrict, index: false)
+  name                 String
+  teachingAssignments  TeachingAssignment[]
+  +Timestamps
+
+  @@unique([institutionId, id])
+  @@unique([institutionId, name])
+  @@check(expression: sql`btrim(name) <> ''`, name: "courses_name_nonblank")
+  @@map("courses")
+  @@rls
+}
+
+model Section {
+  id            Uuid                @id @onCreate(uuid(7))
+  institutionId Uuid                @map("institution_id")
+  institution   Institution         @relation(fields: [institutionId], references: [id], onDelete: Restrict, index: false)
+  academicYearId Uuid               @map("academic_year_id")
+  academicYear  AcademicYear        @relation(fields: [institutionId, academicYearId], references: [institutionId, id], onDelete: Restrict)
+  gradeId       Uuid                @map("grade_id")
+  grade         Grade               @relation(fields: [institutionId, gradeId], references: [institutionId, id], onDelete: Restrict)
+  name          String
+  teachingAssignments TeachingAssignment[]
+  enrollments   Enrollment[]
+  +Timestamps
+
+  @@unique([institutionId, id])
+  @@unique([institutionId, academicYearId, id])
+  @@unique([institutionId, academicYearId, gradeId, name])
+  @@check(expression: sql`btrim(name) <> ''`, name: "sections_name_nonblank")
+  @@map("sections")
+  @@rls
+}
+
+model TeachingAssignment {
+  id                  Uuid       @id @onCreate(uuid(7))
+  institutionId       Uuid       @map("institution_id")
+  institution         Institution @relation(fields: [institutionId], references: [id], onDelete: Restrict, index: false)
+  sectionId           Uuid       @map("section_id")
+  section             Section    @relation(fields: [institutionId, sectionId], references: [institutionId, id], onDelete: Restrict)
+  courseId            Uuid       @map("course_id")
+  course              Course     @relation(fields: [institutionId, courseId], references: [institutionId, id], onDelete: Restrict)
+  teacherMembershipId Uuid       @map("teacher_membership_id")
+  teacherMembership   Membership @relation(fields: [institutionId, teacherMembershipId], references: [institutionId, id], onDelete: Restrict)
+  +Timestamps
+
+  @@unique([institutionId, id])
+  @@unique([institutionId, sectionId, courseId, teacherMembershipId])
+  @@map("teaching_assignments")
+  @@rls
+}
+
+model Enrollment {
+  id                   Uuid         @id @onCreate(uuid(7))
+  institutionId        Uuid         @map("institution_id")
+  institution          Institution  @relation(fields: [institutionId], references: [id], onDelete: Restrict, index: false)
+  academicYearId       Uuid         @map("academic_year_id")
+  academicYear         AcademicYear @relation(fields: [institutionId, academicYearId], references: [institutionId, id], onDelete: Restrict)
+  sectionId            Uuid         @map("section_id")
+  section              Section      @relation(fields: [institutionId, academicYearId, sectionId], references: [institutionId, academicYearId, id], onDelete: Restrict)
+  studentMembershipId  Uuid         @map("student_membership_id")
+  studentMembership    Membership   @relation(fields: [institutionId, studentMembershipId], references: [institutionId, id], onDelete: Restrict)
+  +Timestamps
+
+  @@unique([institutionId, id])
+  @@unique([institutionId, academicYearId, studentMembershipId])
+  @@map("enrollments")
   @@rls
 }

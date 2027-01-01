@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'478e9f7df0e5a2806c241705f781d76a46436efc33098c97dcebc08ac0e3dc12'>;
+  StorageHashBase<'a6eef78d1edcc9ae63f6cf8bb3ec78e62d3c1b00b4912ccc5ec2b51b9349bbfa'>;
 export type ExecutionHash =
-  ExecutionHashBase<'9d5143d6ed4a26876a91a64a8d2afb9f728d911978bbcd111f1439e7c859aefe'>;
+  ExecutionHashBase<'a9a4d992ef815db907b9de3e5a9d5c543f43dfd8f8b79b407088a75c18e3a6c2'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -368,6 +368,52 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_AcademicYear = {
+    createdAt: FieldOutputTypes['public']['AcademicYear']['createdAt'];
+    id: FieldOutputTypes['public']['AcademicYear']['id'];
+    institutionId: FieldOutputTypes['public']['AcademicYear']['institutionId'];
+    updatedAt: FieldOutputTypes['public']['AcademicYear']['updatedAt'];
+    year: FieldOutputTypes['public']['AcademicYear']['year'];
+    enrollments: public_Enrollment[];
+    institution: public_Institution;
+    sections: public_Section[];
+    readonly [RelationKeys]?: 'enrollments' | 'institution' | 'sections';
+  };
+  export type public_Course = {
+    createdAt: FieldOutputTypes['public']['Course']['createdAt'];
+    id: FieldOutputTypes['public']['Course']['id'];
+    institutionId: FieldOutputTypes['public']['Course']['institutionId'];
+    name: FieldOutputTypes['public']['Course']['name'];
+    updatedAt: FieldOutputTypes['public']['Course']['updatedAt'];
+    institution: public_Institution;
+    teachingAssignments: public_TeachingAssignment[];
+    readonly [RelationKeys]?: 'institution' | 'teachingAssignments';
+  };
+  export type public_Enrollment = {
+    academicYearId: FieldOutputTypes['public']['Enrollment']['academicYearId'];
+    createdAt: FieldOutputTypes['public']['Enrollment']['createdAt'];
+    id: FieldOutputTypes['public']['Enrollment']['id'];
+    institutionId: FieldOutputTypes['public']['Enrollment']['institutionId'];
+    sectionId: FieldOutputTypes['public']['Enrollment']['sectionId'];
+    studentMembershipId: FieldOutputTypes['public']['Enrollment']['studentMembershipId'];
+    updatedAt: FieldOutputTypes['public']['Enrollment']['updatedAt'];
+    academicYear: public_AcademicYear;
+    institution: public_Institution;
+    section: public_Section;
+    studentMembership: public_Membership;
+    readonly [RelationKeys]?: 'academicYear' | 'institution' | 'section' | 'studentMembership';
+  };
+  export type public_Grade = {
+    createdAt: FieldOutputTypes['public']['Grade']['createdAt'];
+    id: FieldOutputTypes['public']['Grade']['id'];
+    institutionId: FieldOutputTypes['public']['Grade']['institutionId'];
+    name: FieldOutputTypes['public']['Grade']['name'];
+    position: FieldOutputTypes['public']['Grade']['position'];
+    updatedAt: FieldOutputTypes['public']['Grade']['updatedAt'];
+    institution: public_Institution;
+    sections: public_Section[];
+    readonly [RelationKeys]?: 'institution' | 'sections';
+  };
   export type public_Institution = {
     createdAt: FieldOutputTypes['public']['Institution']['createdAt'];
     id: FieldOutputTypes['public']['Institution']['id'];
@@ -375,8 +421,21 @@ export namespace Models {
     slug: FieldOutputTypes['public']['Institution']['slug'];
     status: FieldOutputTypes['public']['Institution']['status'];
     updatedAt: FieldOutputTypes['public']['Institution']['updatedAt'];
+    academicYears: public_AcademicYear[];
+    courses: public_Course[];
+    enrollments: public_Enrollment[];
+    grades: public_Grade[];
     memberships: public_Membership[];
-    readonly [RelationKeys]?: 'memberships';
+    sections: public_Section[];
+    teachingAssignments: public_TeachingAssignment[];
+    readonly [RelationKeys]?:
+      | 'academicYears'
+      | 'courses'
+      | 'enrollments'
+      | 'grades'
+      | 'memberships'
+      | 'sections'
+      | 'teachingAssignments';
   };
   export type public_Membership = {
     createdAt: FieldOutputTypes['public']['Membership']['createdAt'];
@@ -386,11 +445,14 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['Membership']['updatedAt'];
     userId: FieldOutputTypes['public']['Membership']['userId'];
     username: FieldOutputTypes['public']['Membership']['username'];
+    enrollments: public_Enrollment[];
     institution: public_Institution;
     roles: public_MembershipRole[];
     sessions: public_Session[];
+    teachingAssignments: public_TeachingAssignment[];
     user: public_User;
-    readonly [RelationKeys]?: 'institution' | 'roles' | 'sessions' | 'user';
+    readonly [RelationKeys]?:
+      'enrollments' | 'institution' | 'roles' | 'sessions' | 'teachingAssignments' | 'user';
   };
   export type public_MembershipRole = {
     createdAt: FieldOutputTypes['public']['MembershipRole']['createdAt'];
@@ -399,6 +461,22 @@ export namespace Models {
     role: FieldOutputTypes['public']['MembershipRole']['role'];
     membership: public_Membership;
     readonly [RelationKeys]?: 'membership';
+  };
+  export type public_Section = {
+    academicYearId: FieldOutputTypes['public']['Section']['academicYearId'];
+    createdAt: FieldOutputTypes['public']['Section']['createdAt'];
+    gradeId: FieldOutputTypes['public']['Section']['gradeId'];
+    id: FieldOutputTypes['public']['Section']['id'];
+    institutionId: FieldOutputTypes['public']['Section']['institutionId'];
+    name: FieldOutputTypes['public']['Section']['name'];
+    updatedAt: FieldOutputTypes['public']['Section']['updatedAt'];
+    academicYear: public_AcademicYear;
+    enrollments: public_Enrollment[];
+    grade: public_Grade;
+    institution: public_Institution;
+    teachingAssignments: public_TeachingAssignment[];
+    readonly [RelationKeys]?:
+      'academicYear' | 'enrollments' | 'grade' | 'institution' | 'teachingAssignments';
   };
   export type public_Session = {
     createdAt: FieldOutputTypes['public']['Session']['createdAt'];
@@ -410,6 +488,20 @@ export namespace Models {
     membership: public_Membership | null;
     user: public_User;
     readonly [RelationKeys]?: 'membership' | 'user';
+  };
+  export type public_TeachingAssignment = {
+    courseId: FieldOutputTypes['public']['TeachingAssignment']['courseId'];
+    createdAt: FieldOutputTypes['public']['TeachingAssignment']['createdAt'];
+    id: FieldOutputTypes['public']['TeachingAssignment']['id'];
+    institutionId: FieldOutputTypes['public']['TeachingAssignment']['institutionId'];
+    sectionId: FieldOutputTypes['public']['TeachingAssignment']['sectionId'];
+    teacherMembershipId: FieldOutputTypes['public']['TeachingAssignment']['teacherMembershipId'];
+    updatedAt: FieldOutputTypes['public']['TeachingAssignment']['updatedAt'];
+    course: public_Course;
+    institution: public_Institution;
+    section: public_Section;
+    teacherMembership: public_Membership;
+    readonly [RelationKeys]?: 'course' | 'institution' | 'section' | 'teacherMembership';
   };
   export type public_User = {
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
@@ -427,10 +519,16 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    AcademicYear: Models.public_AcademicYear;
+    Course: Models.public_Course;
+    Enrollment: Models.public_Enrollment;
+    Grade: Models.public_Grade;
     Institution: Models.public_Institution;
     Membership: Models.public_Membership;
     MembershipRole: Models.public_MembershipRole;
+    Section: Models.public_Section;
     Session: Models.public_Session;
+    TeachingAssignment: Models.public_TeachingAssignment;
     User: Models.public_User;
   };
 };
@@ -453,6 +551,317 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly academic_years: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly institution_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly year: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['institution_id', 'id'] },
+                { readonly columns: readonly ['institution_id', 'year'] },
+              ];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'academic_years';
+                    readonly columns: readonly ['institution_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'institutions';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly courses: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly institution_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['institution_id', 'id'] },
+                { readonly columns: readonly ['institution_id', 'name'] },
+              ];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'courses';
+                    readonly columns: readonly ['institution_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'institutions';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly enrollments: {
+              columns: {
+                readonly academic_year_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly institution_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly section_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly student_membership_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                {
+                  readonly columns: readonly [
+                    'institution_id',
+                    'academic_year_id',
+                    'student_membership_id',
+                  ];
+                },
+                { readonly columns: readonly ['institution_id', 'id'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'enrollments_institution_id_academic_year_id_idx_5296c406';
+                  readonly prefix: 'enrollments_institution_id_academic_year_id_idx';
+                  readonly columns: readonly ['institution_id', 'academic_year_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'enrollments_institution_id_academic_year_id_section_id_df4bd78d';
+                  readonly prefix: 'enrollments_institution_id_academic_year_id_section_id';
+                  readonly columns: readonly ['institution_id', 'academic_year_id', 'section_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'enrollments_institution_id_student_membership_id_idx_c95af831';
+                  readonly prefix: 'enrollments_institution_id_student_membership_id_idx';
+                  readonly columns: readonly ['institution_id', 'student_membership_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'enrollments';
+                    readonly columns: readonly ['institution_id', 'academic_year_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'academic_years';
+                    readonly columns: readonly ['institution_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'enrollments';
+                    readonly columns: readonly ['institution_id', 'academic_year_id', 'section_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'sections';
+                    readonly columns: readonly ['institution_id', 'academic_year_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'enrollments';
+                    readonly columns: readonly ['institution_id', 'student_membership_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'memberships';
+                    readonly columns: readonly ['institution_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'enrollments';
+                    readonly columns: readonly ['institution_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'institutions';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly grades: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly institution_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly position: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['institution_id', 'id'] },
+                { readonly columns: readonly ['institution_id', 'name'] },
+              ];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'grades';
+                    readonly columns: readonly ['institution_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'institutions';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly institutions: {
               columns: {
                 readonly created_at: {
@@ -653,6 +1062,121 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly sections: {
+              columns: {
+                readonly academic_year_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly grade_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly institution_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                {
+                  readonly columns: readonly [
+                    'institution_id',
+                    'academic_year_id',
+                    'grade_id',
+                    'name',
+                  ];
+                },
+                { readonly columns: readonly ['institution_id', 'academic_year_id', 'id'] },
+                { readonly columns: readonly ['institution_id', 'id'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'sections_institution_id_academic_year_id_idx_5296c406';
+                  readonly prefix: 'sections_institution_id_academic_year_id_idx';
+                  readonly columns: readonly ['institution_id', 'academic_year_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'sections_institution_id_grade_id_idx_3418d721';
+                  readonly prefix: 'sections_institution_id_grade_id_idx';
+                  readonly columns: readonly ['institution_id', 'grade_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'sections';
+                    readonly columns: readonly ['institution_id', 'academic_year_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'academic_years';
+                    readonly columns: readonly ['institution_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'sections';
+                    readonly columns: readonly ['institution_id', 'grade_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'grades';
+                    readonly columns: readonly ['institution_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'sections';
+                    readonly columns: readonly ['institution_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'institutions';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly sessions: {
               columns: {
                 readonly created_at: {
@@ -733,6 +1257,138 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly teaching_assignments: {
+              columns: {
+                readonly course_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly institution_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly section_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly teacher_membership_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['institution_id', 'id'] },
+                {
+                  readonly columns: readonly [
+                    'institution_id',
+                    'section_id',
+                    'course_id',
+                    'teacher_membership_id',
+                  ];
+                },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'teaching_assignments_institution_id_course_id_idx_6d93cc5c';
+                  readonly prefix: 'teaching_assignments_institution_id_course_id_idx';
+                  readonly columns: readonly ['institution_id', 'course_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'teaching_assignments_institution_id_section_id_idx_73739b17';
+                  readonly prefix: 'teaching_assignments_institution_id_section_id_idx';
+                  readonly columns: readonly ['institution_id', 'section_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'teaching_assignments_institution_id_teacher_membership_b4b4ba79';
+                  readonly prefix: 'teaching_assignments_institution_id_teacher_membership';
+                  readonly columns: readonly ['institution_id', 'teacher_membership_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'teaching_assignments';
+                    readonly columns: readonly ['institution_id', 'course_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'courses';
+                    readonly columns: readonly ['institution_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'teaching_assignments';
+                    readonly columns: readonly ['institution_id', 'section_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'sections';
+                    readonly columns: readonly ['institution_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'teaching_assignments';
+                    readonly columns: readonly ['institution_id', 'teacher_membership_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'memberships';
+                    readonly columns: readonly ['institution_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'teaching_assignments';
+                    readonly columns: readonly ['institution_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'institutions';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -821,6 +1477,16 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly academic_years: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'AcademicYear';
+    };
+    readonly courses: { readonly namespace: 'public' & NamespaceId; readonly model: 'Course' };
+    readonly enrollments: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Enrollment';
+    };
+    readonly grades: { readonly namespace: 'public' & NamespaceId; readonly model: 'Grade' };
     readonly institutions: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Institution';
@@ -833,13 +1499,341 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Membership';
     };
+    readonly sections: { readonly namespace: 'public' & NamespaceId; readonly model: 'Section' };
     readonly sessions: { readonly namespace: 'public' & NamespaceId; readonly model: 'Session' };
+    readonly teaching_assignments: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'TeachingAssignment';
+    };
     readonly users: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
   };
   readonly domain: {
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly AcademicYear: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly institutionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly year: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly enrollments: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Enrollment';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'id'];
+                  readonly targetFields: readonly ['institutionId', 'academicYearId'];
+                };
+              };
+              readonly institution: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Institution';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['institutionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly sections: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Section';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'id'];
+                  readonly targetFields: readonly ['institutionId', 'academicYearId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'academic_years';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly id: { readonly column: 'id' };
+                readonly institutionId: { readonly column: 'institution_id' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+                readonly year: { readonly column: 'year' };
+              };
+            };
+          };
+          readonly Course: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly institutionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly institution: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Institution';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['institutionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly teachingAssignments: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'TeachingAssignment';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'id'];
+                  readonly targetFields: readonly ['institutionId', 'courseId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'courses';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly id: { readonly column: 'id' };
+                readonly institutionId: { readonly column: 'institution_id' };
+                readonly name: { readonly column: 'name' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+              };
+            };
+          };
+          readonly Enrollment: {
+            readonly fields: {
+              readonly academicYearId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly institutionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly sectionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly studentMembershipId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly academicYear: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AcademicYear';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'academicYearId'];
+                  readonly targetFields: readonly ['institutionId', 'id'];
+                };
+              };
+              readonly institution: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Institution';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['institutionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly section: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Section';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'academicYearId', 'sectionId'];
+                  readonly targetFields: readonly ['institutionId', 'academicYearId', 'id'];
+                };
+              };
+              readonly studentMembership: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Membership';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'studentMembershipId'];
+                  readonly targetFields: readonly ['institutionId', 'id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'enrollments';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly academicYearId: { readonly column: 'academic_year_id' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly id: { readonly column: 'id' };
+                readonly institutionId: { readonly column: 'institution_id' };
+                readonly sectionId: { readonly column: 'section_id' };
+                readonly studentMembershipId: { readonly column: 'student_membership_id' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+              };
+            };
+          };
+          readonly Grade: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly institutionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly position: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly institution: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Institution';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['institutionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly sections: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Section';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'id'];
+                  readonly targetFields: readonly ['institutionId', 'gradeId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'grades';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly id: { readonly column: 'id' };
+                readonly institutionId: { readonly column: 'institution_id' };
+                readonly name: { readonly column: 'name' };
+                readonly position: { readonly column: 'position' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+              };
+            };
+          };
           readonly Institution: {
             readonly fields: {
               readonly createdAt: {
@@ -876,10 +1870,76 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly academicYears: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AcademicYear';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['institutionId'];
+                };
+              };
+              readonly courses: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Course';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['institutionId'];
+                };
+              };
+              readonly enrollments: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Enrollment';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['institutionId'];
+                };
+              };
+              readonly grades: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Grade';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['institutionId'];
+                };
+              };
               readonly memberships: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'Membership';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['institutionId'];
+                };
+              };
+              readonly sections: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Section';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['institutionId'];
+                };
+              };
+              readonly teachingAssignments: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'TeachingAssignment';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -941,6 +2001,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly enrollments: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Enrollment';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'id'];
+                  readonly targetFields: readonly ['institutionId', 'studentMembershipId'];
+                };
+              };
               readonly institution: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -973,6 +2044,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['membershipId'];
+                };
+              };
+              readonly teachingAssignments: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'TeachingAssignment';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'id'];
+                  readonly targetFields: readonly ['institutionId', 'teacherMembershipId'];
                 };
               };
               readonly user: {
@@ -1047,6 +2129,119 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Section: {
+            readonly fields: {
+              readonly academicYearId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly gradeId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly institutionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly academicYear: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AcademicYear';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'academicYearId'];
+                  readonly targetFields: readonly ['institutionId', 'id'];
+                };
+              };
+              readonly enrollments: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Enrollment';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'academicYearId', 'id'];
+                  readonly targetFields: readonly ['institutionId', 'academicYearId', 'sectionId'];
+                };
+              };
+              readonly grade: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Grade';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'gradeId'];
+                  readonly targetFields: readonly ['institutionId', 'id'];
+                };
+              };
+              readonly institution: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Institution';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['institutionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly teachingAssignments: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'TeachingAssignment';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'id'];
+                  readonly targetFields: readonly ['institutionId', 'sectionId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'sections';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly academicYearId: { readonly column: 'academic_year_id' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly gradeId: { readonly column: 'grade_id' };
+                readonly id: { readonly column: 'id' };
+                readonly institutionId: { readonly column: 'institution_id' };
+                readonly name: { readonly column: 'name' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+              };
+            };
+          };
           readonly Session: {
             readonly fields: {
               readonly createdAt: {
@@ -1115,6 +2310,109 @@ type ContractBase = Omit<
                 readonly membershipId: { readonly column: 'membership_id' };
                 readonly tokenHash: { readonly column: 'token_hash' };
                 readonly userId: { readonly column: 'user_id' };
+              };
+            };
+          };
+          readonly TeachingAssignment: {
+            readonly fields: {
+              readonly courseId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly institutionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly sectionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly teacherMembershipId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly course: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Course';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'courseId'];
+                  readonly targetFields: readonly ['institutionId', 'id'];
+                };
+              };
+              readonly institution: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Institution';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['institutionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly section: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Section';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'sectionId'];
+                  readonly targetFields: readonly ['institutionId', 'id'];
+                };
+              };
+              readonly teacherMembership: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Membership';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'teacherMembershipId'];
+                  readonly targetFields: readonly ['institutionId', 'id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'teaching_assignments';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly courseId: { readonly column: 'course_id' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly id: { readonly column: 'id' };
+                readonly institutionId: { readonly column: 'institution_id' };
+                readonly sectionId: { readonly column: 'section_id' };
+                readonly teacherMembershipId: { readonly column: 'teacher_membership_id' };
+                readonly updatedAt: { readonly column: 'updated_at' };
               };
             };
           };
@@ -1271,6 +2569,106 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
           readonly ref: {
+            readonly entry: 'academic_years';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'academic_years';
+            readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'courses';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'courses';
+            readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'enrollments';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'enrollments';
+            readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'grades';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'grades';
+            readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
             readonly entry: 'institutions';
             readonly field: 'id';
             readonly namespace: 'public';
@@ -1314,6 +2712,31 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'memberships';
+            readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'sections';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'sections';
             readonly field: 'updated_at';
             readonly namespace: 'public';
           };
@@ -1323,6 +2746,31 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'sessions';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'teaching_assignments';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'teaching_assignments';
+            readonly field: 'updated_at';
             readonly namespace: 'public';
           };
         },
