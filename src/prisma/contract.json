@@ -394,7 +394,7 @@
                 }
               },
               "email": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -411,13 +411,6 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/uuid@1",
-                  "kind": "scalar"
-                }
-              },
-              "isPlatformAdmin": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/bool@1",
                   "kind": "scalar"
                 }
               },
@@ -463,9 +456,6 @@
                 "id": {
                   "column": "id"
                 },
-                "isPlatformAdmin": {
-                  "column": "is_platform_admin"
-                },
                 "updatedAt": {
                   "column": "updated_at"
                 }
@@ -507,6 +497,11 @@
           "table": {
             "institutions": {
               "checks": [
+                {
+                  "expression": "btrim(name) <> ''",
+                  "name": "institutions_name_nonblank_00a4830a",
+                  "prefix": "institutions_name_nonblank"
+                },
                 {
                   "expression": "slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'",
                   "name": "institutions_slug_format_92711e74",
@@ -742,26 +737,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "memberships_institution_id_idx_b4ae7447"
-                  },
-                  "onDelete": "restrict",
-                  "source": {
-                    "columns": [
-                      "institution_id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "memberships"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "institutions"
-                  }
-                },
-                {
-                  "index": {
                     "name": "memberships_user_id_idx_6c952402"
                   },
                   "onDelete": "restrict",
@@ -779,17 +754,26 @@
                     "namespaceId": "public",
                     "tableName": "users"
                   }
+                },
+                {
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "institution_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "memberships"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "institutions"
+                  }
                 }
               ],
               "indexes": [
-                {
-                  "columns": [
-                    "institution_id"
-                  ],
-                  "name": "memberships_institution_id_idx_b4ae7447",
-                  "prefix": "memberships_institution_id_idx",
-                  "unique": false
-                },
                 {
                   "columns": [
                     "user_id"
@@ -822,9 +806,14 @@
             "users": {
               "checks": [
                 {
-                  "expression": "email = lower(email)",
-                  "name": "users_email_lowercase_9b410a78",
-                  "prefix": "users_email_lowercase"
+                  "expression": "email IS NULL OR (email = lower(email) AND email <> '' AND email !~ '[[:space:]]')",
+                  "name": "users_email_valid_53c850ab",
+                  "prefix": "users_email_valid"
+                },
+                {
+                  "expression": "btrim(full_name) <> ''",
+                  "name": "users_full_name_nonblank_e6459bf9",
+                  "prefix": "users_full_name_nonblank"
                 }
               ],
               "columns": {
@@ -843,7 +832,7 @@
                 "email": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
+                  "nullable": true
                 },
                 "full_name": {
                   "codecId": "pg/text@1",
@@ -853,15 +842,6 @@
                 "id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
-                  "nullable": false
-                },
-                "is_platform_admin": {
-                  "codecId": "pg/bool@1",
-                  "dataType": "pg/bool",
-                  "default": {
-                    "kind": "literal",
-                    "value": false
-                  },
                   "nullable": false
                 },
                 "updated_at": {
@@ -922,7 +902,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "c626fa50044c53d42a0b444d01d07d14e02f1a66d1e829e2bb3b0856951d5bc1"
+    "storageHash": "31d1ea87b7b6ecd5b6943c4f99998487ad56bf6f5ff52796d884d9ba107a2403"
   },
   "execution": {
     "executionHash": "465a78c1dae4d41bc44fb2b9ceeb3e6bfede00f3fc7240c5b65e3c2dfbbfa56a",

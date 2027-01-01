@@ -46,20 +46,24 @@ model Institution {
   +Timestamps
 
   @@check(expression: sql`slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`, name: "institutions_slug_format")
+  @@check(expression: sql`btrim(name) <> ''`, name: "institutions_name_nonblank")
   @@map("institutions")
   @@rls
 }
 
 // Identidad global de una persona. No contiene datos académicos ni roles de institución.
 model User {
-  id              Uuid         @id @onCreate(uuid(7))
-  email           String       @unique
-  fullName        String       @map("full_name")
-  isPlatformAdmin Boolean      @default(false) @map("is_platform_admin")
-  memberships     Membership[]
+  id          Uuid         @id @onCreate(uuid(7))
+  email       String?      @unique
+  fullName    String       @map("full_name")
+  memberships Membership[]
   +Timestamps
 
-  @@check(expression: sql`email = lower(email)`, name: "users_email_lowercase")
+  @@check(
+    expression: sql`email IS NULL OR (email = lower(email) AND email <> '' AND email !~ '[[:space:]]')`,
+    name: "users_email_valid",
+  )
+  @@check(expression: sql`btrim(full_name) <> ''`, name: "users_full_name_nonblank")
   @@map("users")
   @@rls
 }
@@ -68,7 +72,7 @@ model User {
 model Membership {
   id            Uuid             @id @onCreate(uuid(7))
   institutionId Uuid             @map("institution_id")
-  institution   Institution      @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  institution   Institution      @relation(fields: [institutionId], references: [id], onDelete: Restrict, index: false)
   userId        Uuid             @map("user_id")
   user          User             @relation(fields: [userId], references: [id], onDelete: Restrict)
   status        MembershipStatus @default(active)

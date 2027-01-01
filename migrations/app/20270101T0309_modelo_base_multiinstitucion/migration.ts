@@ -1,6 +1,6 @@
 #!/usr/bin/env -S node
-import type { Contract as End } from '../../snapshots/c626fa50044c53d42a0b444d01d07d14e02f1a66d1e829e2bb3b0856951d5bc1/contract';
-import endContract from '../../snapshots/c626fa50044c53d42a0b444d01d07d14e02f1a66d1e829e2bb3b0856951d5bc1/contract.json' with { type: 'json' };
+import type { Contract as End } from '../../snapshots/31d1ea87b7b6ecd5b6943c4f99998487ad56bf6f5ff52796d884d9ba107a2403/contract';
+import endContract from '../../snapshots/31d1ea87b7b6ecd5b6943c4f99998487ad56bf6f5ff52796d884d9ba107a2403/contract.json' with { type: 'json' };
 import {
   Migration,
   MigrationCLI,
@@ -43,6 +43,7 @@ export default class M extends Migration<never, End> {
         ],
         constraints: [
           primaryKey(['id']),
+          checkExpression('institutions_name_nonblank_00a4830a', sql`btrim(name) <> ''`),
           checkExpression(
             'institutions_slug_format_92711e74',
             sql`slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`,
@@ -114,14 +115,9 @@ export default class M extends Migration<never, End> {
             default: fn(sql`now()`),
             codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
           }),
-          col('email', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('email', 'text', { codecRef: { codecId: 'pg/text@1' } }),
           col('full_name', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('id', 'uuid', { notNull: true, codecRef: { codecId: 'pg/uuid@1' } }),
-          col('is_platform_admin', 'bool', {
-            notNull: true,
-            default: lit(false),
-            codecRef: { codecId: 'pg/bool@1' },
-          }),
           col('updated_at', 'timestamptz(3)', {
             notNull: true,
             default: fn(sql`now()`),
@@ -130,7 +126,11 @@ export default class M extends Migration<never, End> {
         ],
         constraints: [
           primaryKey(['id']),
-          checkExpression('users_email_lowercase_9b410a78', sql`email = lower(email)`),
+          checkExpression(
+            'users_email_valid_53c850ab',
+            sql`email IS NULL OR (email = lower(email) AND email <> '' AND email !~ '[[:space:]]')`,
+          ),
+          checkExpression('users_full_name_nonblank_e6459bf9', sql`btrim(full_name) <> ''`),
         ],
       }),
       this.addUnique({
@@ -166,12 +166,6 @@ export default class M extends Migration<never, End> {
       this.createIndex({
         schema: 'public',
         table: 'memberships',
-        index: 'memberships_institution_id_idx_b4ae7447',
-        columns: ['institution_id'],
-      }),
-      this.createIndex({
-        schema: 'public',
-        table: 'memberships',
         index: 'memberships_user_id_idx_6c952402',
         columns: ['user_id'],
       }),
@@ -189,9 +183,9 @@ export default class M extends Migration<never, End> {
         schema: 'public',
         table: 'memberships',
         foreignKey: {
-          name: 'memberships_institution_id_fkey',
-          columns: ['institution_id'],
-          references: { schema: 'public', table: 'institutions', columns: ['id'] },
+          name: 'memberships_user_id_fkey',
+          columns: ['user_id'],
+          references: { schema: 'public', table: 'users', columns: ['id'] },
           onDelete: 'restrict',
         },
       }),
@@ -199,9 +193,9 @@ export default class M extends Migration<never, End> {
         schema: 'public',
         table: 'memberships',
         foreignKey: {
-          name: 'memberships_user_id_fkey',
-          columns: ['user_id'],
-          references: { schema: 'public', table: 'users', columns: ['id'] },
+          name: 'memberships_institution_id_fkey',
+          columns: ['institution_id'],
+          references: { schema: 'public', table: 'institutions', columns: ['id'] },
           onDelete: 'restrict',
         },
       }),

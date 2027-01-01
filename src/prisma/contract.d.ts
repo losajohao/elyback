@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'c626fa50044c53d42a0b444d01d07d14e02f1a66d1e829e2bb3b0856951d5bc1'>;
+  StorageHashBase<'31d1ea87b7b6ecd5b6943c4f99998487ad56bf6f5ff52796d884d9ba107a2403'>;
 export type ExecutionHash =
   ExecutionHashBase<'465a78c1dae4d41bc44fb2b9ceeb3e6bfede00f3fc7240c5b65e3c2dfbbfa56a'>;
 export type ProfileHash =
@@ -403,7 +403,6 @@ export namespace Models {
     email: FieldOutputTypes['public']['User']['email'];
     fullName: FieldOutputTypes['public']['User']['fullName'];
     id: FieldOutputTypes['public']['User']['id'];
-    isPlatformAdmin: FieldOutputTypes['public']['User']['isPlatformAdmin'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
     memberships: public_Membership[];
     readonly [RelationKeys]?: 'memberships';
@@ -597,12 +596,6 @@ type ContractBase = Omit<
               ];
               indexes: readonly [
                 {
-                  readonly name: 'memberships_institution_id_idx_b4ae7447';
-                  readonly prefix: 'memberships_institution_id_idx';
-                  readonly columns: readonly ['institution_id'];
-                  readonly unique: false;
-                },
-                {
                   readonly name: 'memberships_user_id_idx_6c952402';
                   readonly prefix: 'memberships_user_id_idx';
                   readonly columns: readonly ['user_id'];
@@ -614,11 +607,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'memberships';
-                    readonly columns: readonly ['institution_id'];
+                    readonly columns: readonly ['user_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'institutions';
+                    readonly tableName: 'users';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -626,11 +619,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'memberships';
-                    readonly columns: readonly ['user_id'];
+                    readonly columns: readonly ['institution_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'users';
+                    readonly tableName: 'institutions';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -649,7 +642,7 @@ type ContractBase = Omit<
                 readonly email: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly full_name: {
@@ -662,16 +655,6 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly is_platform_admin: {
-                  readonly dataType: 'pg/bool';
-                  readonly codecId: 'pg/bool@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
-                  };
                   readonly many: false;
                 };
                 readonly updated_at: {
@@ -933,7 +916,7 @@ type ContractBase = Omit<
                 };
               };
               readonly email: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly fullName: {
@@ -943,10 +926,6 @@ type ContractBase = Omit<
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
-              };
-              readonly isPlatformAdmin: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
               readonly updatedAt: {
                 readonly nullable: false;
@@ -978,7 +957,6 @@ type ContractBase = Omit<
                 readonly email: { readonly column: 'email' };
                 readonly fullName: { readonly column: 'full_name' };
                 readonly id: { readonly column: 'id' };
-                readonly isPlatformAdmin: { readonly column: 'is_platform_admin' };
                 readonly updatedAt: { readonly column: 'updated_at' };
               };
             };

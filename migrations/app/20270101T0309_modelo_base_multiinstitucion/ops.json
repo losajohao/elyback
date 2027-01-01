@@ -45,7 +45,7 @@
     "execute": [
       {
         "description": "create table \"institutions\"",
-        "sql": "CREATE TABLE \"public\".\"institutions\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"name\" text NOT NULL,\n  \"slug\" text NOT NULL,\n  \"status\" text DEFAULT 'active' NOT NULL,\n  \"updated_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"institutions_slug_format_92711e74\" CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),\n  CONSTRAINT \"institutions_status_check_697c26d8\" CHECK (\"status\" IN ('active', 'suspended'))\n)",
+        "sql": "CREATE TABLE \"public\".\"institutions\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"name\" text NOT NULL,\n  \"slug\" text NOT NULL,\n  \"status\" text DEFAULT 'active' NOT NULL,\n  \"updated_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"institutions_name_nonblank_00a4830a\" CHECK (btrim(name) <> ''),\n  CONSTRAINT \"institutions_slug_format_92711e74\" CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),\n  CONSTRAINT \"institutions_status_check_697c26d8\" CHECK (\"status\" IN ('active', 'suspended'))\n)",
         "params": []
       }
     ],
@@ -192,7 +192,7 @@
     "execute": [
       {
         "description": "create table \"users\"",
-        "sql": "CREATE TABLE \"public\".\"users\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"email\" text NOT NULL,\n  \"full_name\" text NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"is_platform_admin\" bool DEFAULT false NOT NULL,\n  \"updated_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"users_email_lowercase_9b410a78\" CHECK (email = lower(email))\n)",
+        "sql": "CREATE TABLE \"public\".\"users\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"email\" text,\n  \"full_name\" text NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"updated_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"users_email_valid_53c850ab\" CHECK (email IS NULL OR (email = lower(email) AND email <> '' AND email !~ '[[:space:]]')),\n  CONSTRAINT \"users_full_name_nonblank_e6459bf9\" CHECK (btrim(full_name) <> '')\n)",
         "params": []
       }
     ],
@@ -454,55 +454,6 @@
     ]
   },
   {
-    "id": "index.memberships.memberships_institution_id_idx_b4ae7447",
-    "label": "Create index \"memberships_institution_id_idx_b4ae7447\" on \"memberships\"",
-    "operationClass": "additive",
-    "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "index",
-        "name": "memberships_institution_id_idx_b4ae7447",
-        "table": "memberships"
-      }
-    },
-    "precheck": [
-      {
-        "description": "ensure index \"memberships_institution_id_idx_b4ae7447\" does not exist",
-        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
-        "params": [
-          "\"public\".\"memberships_institution_id_idx_b4ae7447\""
-        ],
-        "expectation": {
-          "expects": "absent",
-          "object": "index \"memberships_institution_id_idx_b4ae7447\""
-        }
-      }
-    ],
-    "execute": [
-      {
-        "description": "create index \"memberships_institution_id_idx_b4ae7447\"",
-        "sql": "CREATE INDEX \"memberships_institution_id_idx_b4ae7447\" ON \"public\".\"memberships\" (\"institution_id\")",
-        "params": []
-      }
-    ],
-    "postcheck": [
-      {
-        "description": "verify index \"memberships_institution_id_idx_b4ae7447\" exists on \"memberships\" with the planned definition",
-        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
-        "params": [
-          "\"public\".\"memberships_institution_id_idx_b4ae7447\"",
-          "i",
-          "I",
-          "\"public\".\"memberships\"",
-          "btree",
-          "[\"institution_id\"]",
-          "[0]"
-        ]
-      }
-    ]
-  },
-  {
     "id": "index.memberships.memberships_user_id_idx_6c952402",
     "label": "Create index \"memberships_user_id_idx_6c952402\" on \"memberships\"",
     "operationClass": "additive",
@@ -604,58 +555,6 @@
     ]
   },
   {
-    "id": "foreignKey.memberships.memberships_institution_id_fkey",
-    "label": "Add foreign key \"memberships_institution_id_fkey\" on \"memberships\"",
-    "operationClass": "additive",
-    "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "foreignKey",
-        "name": "memberships_institution_id_fkey",
-        "table": "memberships"
-      }
-    },
-    "precheck": [
-      {
-        "description": "ensure FK \"memberships_institution_id_fkey\" does not exist",
-        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "memberships_institution_id_fkey",
-          "public",
-          "\"public\".\"memberships\""
-        ],
-        "expectation": {
-          "expects": "absent",
-          "object": "FK \"memberships_institution_id_fkey\" on \"memberships\""
-        }
-      }
-    ],
-    "execute": [
-      {
-        "description": "add FK \"memberships_institution_id_fkey\"",
-        "sql": "ALTER TABLE \"public\".\"memberships\"\nADD CONSTRAINT \"memberships_institution_id_fkey\"\nFOREIGN KEY (\"institution_id\")\nREFERENCES \"public\".\"institutions\" (\"id\")\nON DELETE RESTRICT"
-      }
-    ],
-    "postcheck": [
-      {
-        "description": "verify FK \"memberships_institution_id_fkey\" exists with the planned columns, referenced table and actions",
-        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
-        "params": [
-          "memberships_institution_id_fkey",
-          "public",
-          "\"public\".\"memberships\"",
-          "f",
-          "[\"institution_id\"]",
-          "\"public\".\"institutions\"",
-          "[\"id\"]",
-          "r",
-          "a"
-        ]
-      }
-    ]
-  },
-  {
     "id": "foreignKey.memberships.memberships_user_id_fkey",
     "label": "Add foreign key \"memberships_user_id_fkey\" on \"memberships\"",
     "operationClass": "additive",
@@ -700,6 +599,58 @@
           "f",
           "[\"user_id\"]",
           "\"public\".\"users\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.memberships.memberships_institution_id_fkey",
+    "label": "Add foreign key \"memberships_institution_id_fkey\" on \"memberships\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "memberships_institution_id_fkey",
+        "table": "memberships"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"memberships_institution_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "memberships_institution_id_fkey",
+          "public",
+          "\"public\".\"memberships\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"memberships_institution_id_fkey\" on \"memberships\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"memberships_institution_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"memberships\"\nADD CONSTRAINT \"memberships_institution_id_fkey\"\nFOREIGN KEY (\"institution_id\")\nREFERENCES \"public\".\"institutions\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"memberships_institution_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "memberships_institution_id_fkey",
+          "public",
+          "\"public\".\"memberships\"",
+          "f",
+          "[\"institution_id\"]",
+          "\"public\".\"institutions\"",
           "[\"id\"]",
           "r",
           "a"
