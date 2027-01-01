@@ -42,7 +42,7 @@ npm test -- --runInBand
 
 ## Pruebas e2e locales
 
-Las pruebas e2e solo aceptan una URL local en `TEST_DATABASE_URL` y una base distinta de `ely_db`. Usa PostgreSQL 17 local y una base llamada `ely_test`. El procedimiento repetible para crearla sin borrar `ely_db` ni el volumen está en [.env.example](.env.example).
+Las pruebas e2e usan PostgreSQL 17 local y la base `ely_test`. El procedimiento para crearla si falta, sin borrar `ely_db` ni el volumen, está en [.env.example](.env.example). Puedes iniciar el servicio local con `docker compose up -d postgres`.
 
 Define `TEST_DATABASE_URL` en el proceso de Node o en un archivo `.env.test` local, ignorado por Git. Por ejemplo, el archivo debe contener una URL con esta forma y las credenciales locales de PostgreSQL:
 
@@ -50,13 +50,17 @@ Define `TEST_DATABASE_URL` en el proceso de Node o en un archivo `.env.test` loc
 TEST_DATABASE_URL="postgresql://ely_user:<contraseña-local>@localhost:5432/ely_test"
 ```
 
-Después ejecuta:
+`npm run db:test:prepare` valida que `TEST_DATABASE_URL` use un host local y apunte exactamente a `ely_test`, comprueba que la base existe y aplica las migraciones pendientes con Prisma. El script toma la URL del proceso o de `.env.test`, configura Prisma para leer solo `.env.test` y no lee `.env`. No crea, borra ni recrea bases.
+
+El comando e2e siempre ejecuta esa preparación antes de Jest. Puedes repetirlo: si no hay migraciones pendientes, no cambia el esquema, el historial ni los archivos del repositorio. Si la preparación falla, Jest no se ejecuta.
+
+Ejecuta:
 
 ```bash
 npm run test:e2e -- --runInBand
 ```
 
-La configuración de pruebas valida la URL antes de importar Prisma y reemplaza `DATABASE_URL` del proceso con el valor validado de `TEST_DATABASE_URL`. No uses una URL remota ni la base `ely_db`.
+La validación ocurre antes de invocar Prisma o abrir una conexión. Solo se admite un host local y la base `ely_test`; nunca se usa una URL remota ni `ely_db`.
 
 ## Repositorio relacionado
 
