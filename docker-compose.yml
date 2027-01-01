@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: ely-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ely_user
+      POSTGRES_PASSWORD: ely_local_2026
+      POSTGRES_DB: ely_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - ely_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ely_user -d ely_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  ely_postgres_data:

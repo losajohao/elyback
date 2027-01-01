@@ -1,0 +1,95 @@
+// use prisma-8
+
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+
+// Modelo base multiinstitución. Decisiones: docs/arquitectura/0001-multiinstitucion.md
+//
+// Reglas para toda tabla nueva:
+// 1. Lleva @@rls: sin políticas, la API pública de Supabase no puede leerla.
+// 2. Si pertenece a una institución, lleva institutionId y @@unique([institutionId, id]),
+//    y se referencia con una clave foránea compuesta que incluye institutionId.
+
+enum InstitutionStatus {
+  @@type("pg/text@1")
+  active    = "active"
+  suspended = "suspended"
+}
+
+enum MembershipStatus {
+  @@type("pg/text@1")
+  active    = "active"
+  suspended = "suspended"
+}
+
+enum InstitutionRole {
+  @@type("pg/text@1")
+  admin   = "admin"
+  teacher = "teacher"
+  student = "student"
+}
+
+model mixin Timestamps {
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+}
+
+// Institución educativa: es el tenant.
+model Institution {
+  id          Uuid              @id @onCreate(uuid(7))
+  name        String
+  slug        String            @unique
+  status      InstitutionStatus @default(active)
+  memberships Membership[]
+  +Timestamps
+
+  @@check(expression: sql`slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`, name: "institutions_slug_format")
+  @@map("institutions")
+  @@rls
+}
+
+// Identidad global de una persona. No contiene datos académicos ni roles de institución.
+model User {
+  id              Uuid         @id @onCreate(uuid(7))
+  email           String       @unique
+  fullName        String       @map("full_name")
+  isPlatformAdmin Boolean      @default(false) @map("is_platform_admin")
+  memberships     Membership[]
+  +Timestamps
+
+  @@check(expression: sql`email = lower(email)`, name: "users_email_lowercase")
+  @@map("users")
+  @@rls
+}
+
+// Pertenencia de una persona a una institución.
+model Membership {
+  id            Uuid             @id @onCreate(uuid(7))
+  institutionId Uuid             @map("institution_id")
+  institution   Institution      @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  userId        Uuid             @map("user_id")
+  user          User             @relation(fields: [userId], references: [id], onDelete: Restrict)
+  status        MembershipStatus @default(active)
+  roles         MembershipRole[]
+  +Timestamps
+
+  @@unique([institutionId, userId])
+  @@unique([institutionId, id])
+  @@map("memberships")
+  @@rls
+}
+
+// Roles de una pertenencia. Una persona puede tener varios en la misma institución.
+model MembershipRole {
+  institutionId Uuid            @map("institution_id")
+  membershipId  Uuid            @map("membership_id")
+  membership    Membership      @relation(fields: [institutionId, membershipId], references: [institutionId, id], onDelete: Cascade)
+  role          InstitutionRole
+  createdAt     DateTime        @default(now()) @map("created_at")
+
+  @@id([membershipId, role])
+  @@map("membership_roles")
+  @@rls
+}
