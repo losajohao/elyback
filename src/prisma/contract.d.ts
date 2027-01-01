@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'9515e6754b07410b7c84fe566d7b8224f65cdc2e853b24bafec042c029264194'>;
+  StorageHashBase<'478e9f7df0e5a2806c241705f781d76a46436efc33098c97dcebc08ac0e3dc12'>;
 export type ExecutionHash =
   ExecutionHashBase<'9d5143d6ed4a26876a91a64a8d2afb9f728d911978bbcd111f1439e7c859aefe'>;
 export type ProfileHash =
@@ -416,6 +416,7 @@ export namespace Models {
     email: FieldOutputTypes['public']['User']['email'];
     fullName: FieldOutputTypes['public']['User']['fullName'];
     id: FieldOutputTypes['public']['User']['id'];
+    isPlatformAdmin: FieldOutputTypes['public']['User']['isPlatformAdmin'];
     passwordHash: FieldOutputTypes['public']['User']['passwordHash'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
     memberships: public_Membership[];
@@ -763,6 +764,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly is_platform_admin: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
                   readonly many: false;
                 };
                 readonly password_hash: {
@@ -1129,6 +1140,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly isPlatformAdmin: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly passwordHash: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1174,6 +1189,7 @@ type ContractBase = Omit<
                 readonly email: { readonly column: 'email' };
                 readonly fullName: { readonly column: 'full_name' };
                 readonly id: { readonly column: 'id' };
+                readonly isPlatformAdmin: { readonly column: 'is_platform_admin' };
                 readonly passwordHash: { readonly column: 'password_hash' };
                 readonly updatedAt: { readonly column: 'updated_at' };
               };

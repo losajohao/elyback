@@ -10,7 +10,9 @@ const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const testEnvironmentPath = resolve(projectRoot, '.env.test');
 const scriptArguments = process.argv.slice(2);
 const runE2e = scriptArguments.includes('--e2e');
-const jestArguments = scriptArguments.filter((argument) => argument !== '--e2e');
+const jestArguments = scriptArguments.filter(
+  (argument) => argument !== '--e2e',
+);
 
 function fail(message) {
   console.error(message);
@@ -140,3 +142,4 @@ try {
 } catch {
   fail('Falló la preparación de la base local ely_test.');
 }
+// SQL directo aquí aplica migraciones y prepara la base efímera de pruebas.

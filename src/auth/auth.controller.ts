@@ -1,37 +1,18 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Header,
-  Post,
-  Req,
-  Res,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { Body, Controller, Get, Header, Post, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { Public } from './auth.decorators.js';
+import type { AuthenticatedRequest } from './auth.guards.js';
 import { AuthService } from './auth.service.js';
+import { sessionTokenFromRequest } from './session-cookie.js';
 import { StudentLoginDto } from './dto/student-login.dto.js';
 import { StaffLoginDto } from './dto/staff-login.dto.js';
-
-function sessionToken(request: Request): string | undefined {
-  const prefix = `${AuthService.cookieName}=`;
-  const pair = request.headers.cookie
-    ?.split(';')
-    .map((value) => value.trim())
-    .find((value) => value.startsWith(prefix));
-  if (!pair) return undefined;
-  try {
-    return decodeURIComponent(pair.slice(prefix.length));
-  } catch {
-    return undefined;
-  }
-}
 
 @Controller('auth')
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
   @Post('login/student')
+  @Public()
   @Header('Cache-Control', 'no-store')
   async loginStudent(
     @Body() input: StudentLoginDto,
@@ -51,6 +32,7 @@ export class AuthController {
   }
 
   @Post('login/staff')
+  @Public()
   @Header('Cache-Control', 'no-store')
   async loginStaff(
     @Body() input: StaffLoginDto,
@@ -66,12 +48,13 @@ export class AuthController {
   }
 
   @Post('logout')
+  @Public()
   @Header('Cache-Control', 'no-store')
   async logout(
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ) {
-    await this.auth.logout(sessionToken(request));
+    await this.auth.logout(sessionTokenFromRequest(request));
     response.clearCookie(AuthService.cookieName, {
       httpOnly: true,
       sameSite: 'strict',
@@ -83,11 +66,7 @@ export class AuthController {
 
   @Get('me')
   @Header('Cache-Control', 'no-store')
-  me(@Req() request: Request) {
-    const token = sessionToken(request);
-    if (!token) {
-      throw new UnauthorizedException('Invalid session.');
-    }
-    return this.auth.authenticate(token).then((user) => ({ user }));
+  me(@Req() request: AuthenticatedRequest) {
+    return { user: request.user };
   }
 }

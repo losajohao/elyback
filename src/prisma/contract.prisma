@@ -57,6 +57,7 @@ model User {
   email       String?      @unique
   fullName    String       @map("full_name")
   passwordHash String?     @map("password_hash")
+  isPlatformAdmin Boolean  @default(false) @map("is_platform_admin")
   memberships Membership[]
   sessions    Session[]
   +Timestamps

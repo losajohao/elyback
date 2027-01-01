@@ -415,3 +415,4 @@ async function institutionCode(institutionId: string): Promise<string> {
   );
   return result.rows[0]?.slug ?? '';
 }
+// SQL directo aquí prepara y limpia fixtures de autenticación para probar el comportamiento HTTP.

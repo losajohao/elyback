@@ -553,6 +553,13 @@
                   "kind": "scalar"
                 }
               },
+              "isPlatformAdmin": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "passwordHash": {
                 "nullable": true,
                 "type": {
@@ -616,6 +623,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "isPlatformAdmin": {
+                  "column": "is_platform_admin"
                 },
                 "passwordHash": {
                   "column": "password_hash"
@@ -1145,6 +1155,15 @@
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
+                "is_platform_admin": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
                 "password_hash": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -1208,7 +1227,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "9515e6754b07410b7c84fe566d7b8224f65cdc2e853b24bafec042c029264194"
+    "storageHash": "478e9f7df0e5a2806c241705f781d76a46436efc33098c97dcebc08ac0e3dc12"
   },
   "execution": {
     "executionHash": "9d5143d6ed4a26876a91a64a8d2afb9f728d911978bbcd111f1439e7c859aefe",

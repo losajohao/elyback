@@ -373,3 +373,4 @@ describe('multi-institution model constraints (PostgreSQL e2e)', () => {
     });
   });
 });
+// SQL directo aquí prepara fixtures y verifica restricciones, permisos y RLS sin pasar por el código probado.

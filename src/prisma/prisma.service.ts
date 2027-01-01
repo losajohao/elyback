@@ -15,6 +15,7 @@ export class PrismaService implements OnApplicationShutdown {
 
   /** Ejecuta una consulta de solo lectura; rechaza si no hay conexión. */
   async checkConnection(): Promise<void> {
+    // Prisma ORM has no connection health-check operation; this harmless probe stays in SQL.
     await this.db.query(
       this.db.raw.sql`SELECT 1 AS ok`.returnsRow({ ok: 'pg/int4@1' }).build(),
     );
