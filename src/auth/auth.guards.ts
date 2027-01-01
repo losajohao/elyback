@@ -19,6 +19,17 @@ import { sessionTokenFromRequest } from './session-cookie.js';
 export type AuthenticatedRequest = Request & { user?: AuthenticatedIdentity };
 
 @Injectable()
+export class StudentSessionGuard implements CanActivate {
+  canActivate(context: ExecutionContext): boolean {
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
+    if (request.user?.type !== 'student' || !request.user.institution) {
+      throw new ForbiddenException();
+    }
+    return true;
+  }
+}
+
+@Injectable()
 export class SessionAuthGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,

@@ -140,6 +140,10 @@ describe('Academic organization (PostgreSQL e2e)', () => {
     await addMembership(schoolA, adminAUser, 'admin');
     await addMembership(schoolB, adminBUser, 'admin');
     teacherA = await addMembership(schoolA, teacherAUser, 'teacher');
+    await client.query(
+      'INSERT INTO public.membership_roles (institution_id,membership_id,role) VALUES ($1,$2,$3)',
+      [schoolA, teacherA, 'student'],
+    );
     teacherB = await addMembership(schoolA, teacherBUser, 'teacher');
     const testingModule: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
@@ -282,7 +286,7 @@ describe('Academic organization (PostgreSQL e2e)', () => {
     await request(app.getHttpServer())
       .post(`${base}/sections/${field(section, 'id')}/enrollments`)
       .set('Cookie', cookieAdminA)
-      .send({ membershipId: teacherA })
+      .send({ membershipId: teacherB })
       .expect(404);
     const username = (
       await client.query<{ username: string }>(
@@ -355,6 +359,10 @@ describe('Academic organization (PostgreSQL e2e)', () => {
       .set('Cookie', cookieAdminA)
       .send({ name: 'No Unknown Fields', unexpected: true })
       .expect(400);
+    await request(app.getHttpServer())
+      .get(`${baseA}/learning/enrollments`)
+      .set('Cookie', cookieTeacherA)
+      .expect(403);
     await request(app.getHttpServer())
       .post(`${baseA}/academic-years`)
       .set('Cookie', cookieStudent)

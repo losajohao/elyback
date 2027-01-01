@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import {
   InstitutionRoleGuard,
+  StudentSessionGuard,
   type AuthenticatedRequest,
 } from '../auth/auth.guards.js';
 import { RequireInstitutionRole } from '../auth/auth.decorators.js';
@@ -140,6 +141,7 @@ export class AcademicsController {
   }
   @Get('learning/enrollments')
   @RequireInstitutionRole('student')
+  @UseGuards(StudentSessionGuard)
   listStudentEnrollments(
     @Param('institutionId', new ParseUUIDPipe()) id: string,
     @Req() request: AuthenticatedRequest,

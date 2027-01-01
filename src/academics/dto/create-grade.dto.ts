@@ -1,4 +1,11 @@
-import { IsInt, IsNotEmpty, IsString, Matches } from 'class-validator';
+import {
+  IsInt,
+  IsNotEmpty,
+  IsString,
+  Matches,
+  Max,
+  Min,
+} from 'class-validator';
 
 export class CreateGradeDto {
   @IsString()
@@ -7,5 +14,7 @@ export class CreateGradeDto {
   name!: string;
 
   @IsInt()
+  @Min(0)
+  @Max(10000)
   position!: number;
 }

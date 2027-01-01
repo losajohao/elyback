@@ -49,6 +49,8 @@ model Institution {
   sections Section[]
   teachingAssignments TeachingAssignment[]
   enrollments Enrollment[]
+  topics Topic[]
+  materials Material[]
   +Timestamps
 
   @@check(expression: sql`slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`, name: "institutions_slug_format")
@@ -90,6 +92,8 @@ model Membership {
   sessions      Session[]
   teachingAssignments TeachingAssignment[]
   enrollments   Enrollment[]
+  topics        Topic[]
+  materials     Material[]
   +Timestamps
 
   @@unique([institutionId, userId])
@@ -168,6 +172,7 @@ model Course {
   institution          Institution         @relation(fields: [institutionId], references: [id], onDelete: Restrict, index: false)
   name                 String
   teachingAssignments  TeachingAssignment[]
+  topics               Topic[]
   +Timestamps
 
   @@unique([institutionId, id])
@@ -188,6 +193,7 @@ model Section {
   name          String
   teachingAssignments TeachingAssignment[]
   enrollments   Enrollment[]
+  topics        Topic[]
   +Timestamps
 
   @@unique([institutionId, id])
@@ -231,5 +237,49 @@ model Enrollment {
   @@unique([institutionId, id])
   @@unique([institutionId, academicYearId, studentMembershipId])
   @@map("enrollments")
+  @@rls
+}
+
+model Topic {
+  id                  Uuid       @id @onCreate(uuid(7))
+  institutionId       Uuid       @map("institution_id")
+  institution         Institution @relation(fields: [institutionId], references: [id], onDelete: Restrict, index: false)
+  sectionId           Uuid       @map("section_id")
+  section             Section    @relation(fields: [institutionId, sectionId], references: [institutionId, id], onDelete: Restrict)
+  courseId            Uuid       @map("course_id")
+  course              Course     @relation(fields: [institutionId, courseId], references: [institutionId, id], onDelete: Restrict)
+  teacherMembershipId Uuid       @map("teacher_membership_id")
+  teacherMembership   Membership @relation(fields: [institutionId, teacherMembershipId], references: [institutionId, id], onDelete: Restrict)
+  title               String
+  description         String?
+  position            Int
+  materials           Material[]
+  +Timestamps
+
+  @@unique([institutionId, id])
+  @@check(expression: sql`btrim(title) <> ''`, name: "topics_title_nonblank")
+  @@map("topics")
+  @@rls
+}
+
+model Material {
+  id                  Uuid       @id @onCreate(uuid(7))
+  institutionId       Uuid       @map("institution_id")
+  institution         Institution @relation(fields: [institutionId], references: [id], onDelete: Restrict, index: false)
+  topicId             Uuid       @map("topic_id")
+  topic               Topic      @relation(fields: [institutionId, topicId], references: [institutionId, id], onDelete: Restrict)
+  teacherMembershipId Uuid       @map("teacher_membership_id")
+  teacherMembership   Membership @relation(fields: [institutionId, teacherMembershipId], references: [institutionId, id], onDelete: Restrict)
+  title               String
+  text                String?
+  url                 String?
+  position            Int
+  +Timestamps
+
+  @@unique([institutionId, id])
+  @@check(expression: sql`btrim(title) <> ''`, name: "materials_title_nonblank")
+  @@check(expression: sql`nullif(btrim(text), '') IS NOT NULL OR url IS NOT NULL`, name: "materials_content_required")
+  @@check(expression: sql`url IS NULL OR url ~* '^https?://'`, name: "materials_url_http")
+  @@map("materials")
   @@rls
 }

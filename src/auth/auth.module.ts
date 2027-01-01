@@ -5,6 +5,7 @@ import {
   InstitutionRoleGuard,
   PlatformAdminGuard,
   SessionAuthGuard,
+  StudentSessionGuard,
 } from './auth.guards.js';
 import { AuthRepository } from './auth.repository.js';
 import { AuthService } from './auth.service.js';
@@ -16,6 +17,7 @@ import { AuthService } from './auth.service.js';
     AuthService,
     InstitutionRoleGuard,
     PlatformAdminGuard,
+    StudentSessionGuard,
     { provide: APP_GUARD, useClass: SessionAuthGuard },
   ],
   exports: [
@@ -23,6 +25,7 @@ import { AuthService } from './auth.service.js';
     AuthService,
     InstitutionRoleGuard,
     PlatformAdminGuard,
+    StudentSessionGuard,
   ],
 })
 export class AuthModule {}

@@ -6,6 +6,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { InstitutionsModule } from './institutions/institutions.module.js';
 import { PlatformModule } from './platform/platform.module.js';
 import { AcademicsModule } from './academics/academics.module.js';
+import { ContentModule } from './content/content.module.js';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { AcademicsModule } from './academics/academics.module.js';
     PlatformModule,
     InstitutionsModule,
     AcademicsModule,
+    ContentModule,
   ],
   controllers: [AppController],
   providers: [AppService],
