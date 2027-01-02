@@ -1,4 +1,9 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { AuthRepository } from '../auth/auth.repository.js';
 import { hashPassword } from '../auth/password-hasher.js';
 import { withUniqueConflict } from '../common/unique-conflict.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -28,7 +33,10 @@ export interface StudentSummary {
 
 @Injectable()
 export class ManagementRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly auth: AuthRepository,
+  ) {}
 
   async createInstitution(input: {
     name: string;
@@ -90,6 +98,46 @@ export class ManagementRepository {
     );
   }
 
+  async resetStudentPassword(
+    institutionId: string,
+    membershipId: string,
+    passwordHash: string,
+  ): Promise<void> {
+    await this.prisma.db.transaction(async (tx) => {
+      const membership = await tx.orm.public.Membership.where({
+        id: membershipId,
+        institutionId,
+      })
+        .include('user', (user) =>
+          user
+            .select('id', 'email', 'isPlatformAdmin')
+            .include('memberships', (memberships) => memberships.select('id')),
+        )
+        .include('roles')
+        .first();
+      if (
+        !membership ||
+        !membership.user ||
+        !membership.roles.some((role) => role.role === 'student')
+      ) {
+        throw new NotFoundException('Student membership not found.');
+      }
+      if (
+        membership.user.email !== null ||
+        membership.user.isPlatformAdmin ||
+        membership.user.memberships.some((other) => other.id !== membership.id)
+      ) {
+        throw new ConflictException(
+          'This student account cannot be reset from an institution.',
+        );
+      }
+      await this.auth.setPasswordAndRevokeSessions(
+        tx,
+        membership.user.id,
+        passwordHash,
+      );
+    });
+  }
   async listInstitutions(): Promise<InstitutionSummary[]> {
     const institutions = await this.prisma.db.orm.public.Institution.all();
     return institutions

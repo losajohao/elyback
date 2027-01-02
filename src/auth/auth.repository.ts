@@ -1,31 +1,92 @@
-import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service.js';
+﻿import { Injectable } from '@nestjs/common';
+import { PrismaService, type PrismaClient } from '../prisma/prisma.service.js';
 
-export interface LoginCandidate {
-  userId: string;
-  email: string | null;
-  fullName: string;
-  passwordHash: string | null;
-  membershipId: string | null;
-  institutionId: string | null;
-  institutionCode: string | null;
-  membershipActive: boolean;
-  institutionActive: boolean;
-  hasRequiredRole: boolean;
-  isPlatformAdmin: boolean;
+type TransactionCallback = Parameters<PrismaClient['transaction']>[0];
+export type PrismaTransaction = Parameters<TransactionCallback>[0];
+
+export type StaffInstitutionRole = 'admin' | 'teacher';
+
+export interface StaffInstitutionIdentity {
+  id: string;
+  name: string;
+  code: string;
+  membershipId: string;
+  roles: StaffInstitutionRole[];
 }
 
-export interface SessionIdentity {
+export interface StudentInstitutionIdentity {
+  id: string;
+  name: string;
+  code: string;
+  membershipId: string;
+}
+
+export interface IdentitySource {
   userId: string;
   email: string | null;
   fullName: string;
+  isPlatformAdmin: boolean;
   membershipId: string | null;
-  institutionId: string | null;
-  institutionCode: string | null;
+  institution: StudentInstitutionIdentity | null;
+  institutions: StaffInstitutionIdentity[];
+}
+
+export interface LoginCandidate extends IdentitySource {
+  passwordHash: string | null;
   membershipActive: boolean;
   institutionActive: boolean;
   hasRequiredRole: boolean;
-  isPlatformAdmin: boolean;
+}
+
+export interface SessionIdentity extends IdentitySource {
+  membershipActive: boolean;
+  institutionActive: boolean;
+  hasRequiredRole: boolean;
+}
+
+interface MembershipForIdentity {
+  id: string;
+  status: string;
+  institution: {
+    id: string;
+    name: string;
+    slug: string;
+    status: string;
+  };
+  roles: { role: string }[];
+}
+
+function staffInstitutionsFrom(
+  memberships: MembershipForIdentity[],
+): StaffInstitutionIdentity[] {
+  return memberships
+    .flatMap((membership) => {
+      if (
+        membership.status !== 'active' ||
+        membership.institution.status !== 'active'
+      ) {
+        return [];
+      }
+      const roles = (['admin', 'teacher'] as const).filter((role) =>
+        membership.roles.some((membershipRole) => membershipRole.role === role),
+      );
+      if (roles.length === 0) return [];
+      return [
+        {
+          id: membership.institution.id,
+          name: membership.institution.name,
+          code: membership.institution.slug,
+          membershipId: membership.id,
+          roles,
+        },
+      ];
+    })
+    .sort(
+      (left, right) =>
+        left.name.localeCompare(right.name, undefined, {
+          sensitivity: 'base',
+        }) || left.id.localeCompare(right.id),
+    );
 }
 
 @Injectable()
@@ -56,8 +117,13 @@ export class AuthRepository {
       fullName: membership.user.fullName,
       passwordHash: membership.user.passwordHash,
       membershipId: membership.id,
-      institutionId: membership.institutionId,
-      institutionCode: membership.institution.slug,
+      institution: {
+        id: membership.institutionId,
+        name: membership.institution.name,
+        code: membership.institution.slug,
+        membershipId: membership.id,
+      },
+      institutions: [],
       membershipActive: membership.status === 'active',
       institutionActive: membership.institution.status === 'active',
       hasRequiredRole: membership.roles.some((role) => role.role === 'student'),
@@ -73,27 +139,26 @@ export class AuthRepository {
       .first();
     if (!user) return undefined;
 
-    const hasRequiredRole = user.memberships.some(
-      (membership) =>
-        membership.status === 'active' &&
-        membership.institution.status === 'active' &&
-        membership.roles.some(
-          (role) => role.role === 'admin' || role.role === 'teacher',
-        ),
-    );
+    const institutions = staffInstitutionsFrom(user.memberships);
     return {
       userId: user.id,
       email: user.email,
       fullName: user.fullName,
       passwordHash: user.passwordHash,
       membershipId: null,
-      institutionId: null,
-      institutionCode: null,
+      institution: null,
+      institutions,
       membershipActive: true,
       institutionActive: true,
-      hasRequiredRole: user.isPlatformAdmin || hasRequiredRole,
+      hasRequiredRole: user.isPlatformAdmin || institutions.length > 0,
       isPlatformAdmin: user.isPlatformAdmin,
     } satisfies LoginCandidate;
+  }
+
+  async findPasswordAccount(userId: string) {
+    return this.prisma.db.orm.public.User.where({ id: userId })
+      .select('passwordHash')
+      .first();
   }
 
   async createSession(
@@ -128,24 +193,26 @@ export class AuthRepository {
     }
 
     const membership = session.membership;
+    const institutions = membership
+      ? []
+      : staffInstitutionsFrom(session.user.memberships);
     const hasRequiredRole = membership
       ? membership.roles.some((role) => role.role === 'student')
-      : session.user.isPlatformAdmin ||
-        session.user.memberships.some(
-          (candidate) =>
-            candidate.status === 'active' &&
-            candidate.institution.status === 'active' &&
-            candidate.roles.some(
-              (role) => role.role === 'admin' || role.role === 'teacher',
-            ),
-        );
+      : session.user.isPlatformAdmin || institutions.length > 0;
     return {
       userId: session.user.id,
       email: session.user.email,
       fullName: session.user.fullName,
       membershipId: membership?.id ?? null,
-      institutionId: membership?.institutionId ?? null,
-      institutionCode: membership?.institution.slug ?? null,
+      institution: membership
+        ? {
+            id: membership.institutionId,
+            name: membership.institution.name,
+            code: membership.institution.slug,
+            membershipId: membership.id,
+          }
+        : null,
+      institutions,
       membershipActive: membership?.status === 'active' || !membership,
       institutionActive:
         membership?.institution.status === 'active' || !membership,
@@ -156,6 +223,39 @@ export class AuthRepository {
 
   async deleteSession(tokenHash: string): Promise<void> {
     await this.prisma.db.orm.public.Session.where({ tokenHash }).deleteFirst();
+  }
+
+  async setPasswordAndRevokeSessions(
+    tx: PrismaTransaction,
+    userId: string,
+    passwordHash: string,
+    keepTokenHash?: string,
+  ): Promise<void> {
+    await tx.orm.public.User.where({ id: userId }).updateFirst({
+      passwordHash,
+    });
+    if (keepTokenHash === undefined) {
+      await tx.orm.public.Session.where({ userId }).deleteAll();
+    } else {
+      await tx.orm.public.Session.where({ userId })
+        .where((session) => session.tokenHash.neq(keepTokenHash))
+        .deleteAll();
+    }
+  }
+
+  async changePassword(
+    userId: string,
+    passwordHash: string,
+    keepTokenHash?: string,
+  ): Promise<void> {
+    await this.prisma.db.transaction(async (tx) => {
+      await this.setPasswordAndRevokeSessions(
+        tx,
+        userId,
+        passwordHash,
+        keepTokenHash,
+      );
+    });
   }
 
   async hasInstitutionRole(

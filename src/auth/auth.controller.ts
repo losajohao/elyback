@@ -1,9 +1,21 @@
-import { Body, Controller, Get, Header, Post, Req, Res } from '@nestjs/common';
+﻿import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Req,
+  Res,
+  UnauthorizedException,
+} from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { Public } from './auth.decorators.js';
 import type { AuthenticatedRequest } from './auth.guards.js';
 import { AuthService } from './auth.service.js';
 import { sessionTokenFromRequest } from './session-cookie.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { StudentLoginDto } from './dto/student-login.dto.js';
 import { StaffLoginDto } from './dto/staff-login.dto.js';
 
@@ -45,6 +57,24 @@ export class AuthController {
       this.auth.cookieOptions(),
     );
     return { user: result.identity };
+  }
+
+  @Post('password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Header('Cache-Control', 'no-store')
+  async changePassword(
+    @Req() request: AuthenticatedRequest,
+    @Body() input: ChangePasswordDto,
+  ): Promise<void> {
+    const user = request.user;
+    if (!user) throw new UnauthorizedException('Invalid session.');
+    await this.auth.changePassword(
+      user.id,
+      user.email,
+      input.currentPassword,
+      input.newPassword,
+      sessionTokenFromRequest(request),
+    );
   }
 
   @Post('logout')

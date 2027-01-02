@@ -198,15 +198,17 @@ export class ContentRepository {
             (material) => material.createdAt.asc(),
             (material) => material.id.asc(),
           ])
-          .select('title', 'text', 'url', 'position'),
+          .select('id', 'title', 'text', 'url', 'position'),
       )
-      .select('title', 'description', 'position')
+      .select('id', 'title', 'description', 'position')
       .all();
     return topics.map((topic) => ({
+      id: topic.id,
       title: topic.title,
       description: topic.description,
       position: topic.position,
       materials: topic.materials.map((material) => ({
+        id: material.id,
         title: material.title,
         text: material.text,
         url: material.url,

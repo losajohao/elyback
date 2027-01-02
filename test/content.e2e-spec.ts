@@ -497,7 +497,7 @@ describe('Topics and materials (PostgreSQL e2e)', () => {
       'Second topic',
     ]);
     expect(teacherTopics[1].id).toBe(topicId);
-    const teacherMaterials = array<{ title: string }>(
+    const teacherMaterials = array<{ id: string; title: string }>(
       await request(app.getHttpServer())
         .get(`${base}/teaching/topics/${topicId}/materials`)
         .set('Cookie', teacherBCookie)
@@ -510,8 +510,14 @@ describe('Topics and materials (PostgreSQL e2e)', () => {
     ]);
 
     const studentTopics = array<{
+      id: string;
       title: string;
-      materials: { title: string; text: string | null; url: string | null }[];
+      materials: {
+        id: string;
+        title: string;
+        text: string | null;
+        url: string | null;
+      }[];
     }>(
       await request(app.getHttpServer())
         .get(
@@ -524,14 +530,18 @@ describe('Topics and materials (PostgreSQL e2e)', () => {
       'First topic',
       'Second topic',
     ]);
+    expect(studentTopics[0].id).toBe(field(topicFirst, 'id'));
+    expect(studentTopics[1].id).toBe(topicId);
     expect(
       studentTopics[1].materials.map((material) => material.title),
     ).toEqual(['Link material', 'Mixed material', 'Text material']);
+    expect(studentTopics[1].materials.map((material) => material.id)).toEqual(
+      teacherMaterials.map((material) => material.id),
+    );
     expect(studentTopics[1].materials[2].text).toBe('<b>Plain text</b>');
     expect(JSON.stringify(studentTopics)).not.toMatch(
       /teacherMembership|email|passwordHash/i,
     );
-    void topicFirst;
   });
 
   it('requires the exact teacher assignment and a student enrollment', async () => {
@@ -673,6 +683,16 @@ describe('Topics and materials (PostgreSQL e2e)', () => {
       .post(`${base}/grades`)
       .set('Cookie', adminA)
       .send({ name: 'Out of range', position: 10001 })
+      .expect(400);
+    await request(app.getHttpServer())
+      .post(topicPath)
+      .set('Cookie', teacherACookie)
+      .send({ title: 'Bad\u0000Topic', position: 0 })
+      .expect(400);
+    await request(app.getHttpServer())
+      .post(`${base}/grades`)
+      .set('Cookie', adminA)
+      .send({ name: 'Bad\u0000Grade', position: 1 })
       .expect(400);
     const topic = object(
       await request(app.getHttpServer())

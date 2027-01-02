@@ -1,6 +1,8 @@
-import { Injectable } from '@nestjs/common';
+﻿import { Injectable } from '@nestjs/common';
+import { hashPassword } from '../auth/password-hasher.js';
 import { CreateStudentDto } from './dto/create-student.dto.js';
 import { CreateTeacherDto } from './dto/create-teacher.dto.js';
+import { ResetStudentPasswordDto } from './dto/reset-student-password.dto.js';
 import { ManagementRepository } from './management.repository.js';
 
 @Injectable()
@@ -25,5 +27,18 @@ export class InstitutionsService {
 
   listStudents(institutionId: string) {
     return this.management.listStudents(institutionId);
+  }
+
+  async resetStudentPassword(
+    institutionId: string,
+    membershipId: string,
+    input: ResetStudentPasswordDto,
+  ): Promise<void> {
+    const passwordHash = await hashPassword(input.newPassword);
+    await this.management.resetStudentPassword(
+      institutionId,
+      membershipId,
+      passwordHash,
+    );
   }
 }

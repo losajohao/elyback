@@ -1,6 +1,15 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+﻿import {
+  BadRequestException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { createHash, randomBytes } from 'node:crypto';
-import { AuthRepository, type LoginCandidate } from './auth.repository.js';
+import {
+  AuthRepository,
+  type IdentitySource,
+  type LoginCandidate,
+  type StaffInstitutionIdentity,
+} from './auth.repository.js';
 import { hashPassword, verifyPassword } from './password-hasher.js';
 
 const SESSION_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
@@ -15,31 +24,38 @@ export interface AuthenticatedIdentity {
   fullName: string;
   type: 'student' | 'staff';
   isPlatformAdmin: boolean;
-  institution?: { id: string; code: string; membershipId: string };
+  institution?: {
+    id: string;
+    name: string;
+    code: string;
+    membershipId: string;
+  };
+  institutions?: StaffInstitutionIdentity[];
 }
 
 function hashToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
 
-function identityFrom(candidate: LoginCandidate): AuthenticatedIdentity {
+function identityFrom(source: IdentitySource): AuthenticatedIdentity {
+  const type = source.membershipId === null ? 'staff' : 'student';
   const identity: AuthenticatedIdentity = {
-    id: candidate.userId,
-    email: candidate.email,
-    fullName: candidate.fullName,
-    type: candidate.membershipId === null ? 'staff' : 'student',
-    isPlatformAdmin: candidate.isPlatformAdmin,
+    id: source.userId,
+    email: source.email,
+    fullName: source.fullName,
+    type,
+    isPlatformAdmin: source.isPlatformAdmin,
   };
-  if (
-    candidate.membershipId &&
-    candidate.institutionCode &&
-    candidate.institutionId
-  ) {
+  if (type === 'student' && source.institution) {
     identity.institution = {
-      id: candidate.institutionId,
-      code: candidate.institutionCode,
-      membershipId: candidate.membershipId,
+      id: source.institution.id,
+      name: source.institution.name,
+      code: source.institution.code,
+      membershipId: source.institution.membershipId,
     };
+  }
+  if (type === 'staff') {
+    identity.institutions = source.institutions;
   }
   return identity;
 }
@@ -126,24 +142,39 @@ export class AuthService {
     ) {
       throw new UnauthorizedException('Invalid session.');
     }
-    return {
-      id: session.userId,
-      email: session.email,
-      fullName: session.fullName,
-      type: session.membershipId === null ? 'staff' : 'student',
-      isPlatformAdmin: session.isPlatformAdmin,
-      ...(session.membershipId &&
-      session.institutionId &&
-      session.institutionCode
-        ? {
-            institution: {
-              id: session.institutionId,
-              code: session.institutionCode,
-              membershipId: session.membershipId,
-            },
-          }
-        : {}),
-    };
+    return identityFrom(session);
+  }
+
+  async changePassword(
+    userId: string,
+    email: string | null,
+    currentPassword: string,
+    newPassword: string,
+    currentToken: string | undefined,
+  ): Promise<void> {
+    if (!currentToken) {
+      throw new UnauthorizedException('Invalid session.');
+    }
+    const minimumLength = email === null ? 8 : 12;
+    if (newPassword.length < minimumLength) {
+      throw new BadRequestException(
+        `New password must be at least ${minimumLength} characters.`,
+      );
+    }
+    const account = await this.repository.findPasswordAccount(userId);
+    const passwordMatches = await this.verifyPassword(
+      currentPassword,
+      account?.passwordHash ?? null,
+    );
+    if (!account || !passwordMatches) {
+      throw new BadRequestException('Current password is incorrect.');
+    }
+    const passwordHash = await hashPassword(newPassword);
+    await this.repository.changePassword(
+      userId,
+      passwordHash,
+      hashToken(currentToken),
+    );
   }
 
   async logout(token: string | undefined): Promise<void> {
