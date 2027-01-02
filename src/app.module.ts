@@ -7,6 +7,7 @@ import { InstitutionsModule } from './institutions/institutions.module.js';
 import { PlatformModule } from './platform/platform.module.js';
 import { AcademicsModule } from './academics/academics.module.js';
 import { ContentModule } from './content/content.module.js';
+import { TasksModule } from './tasks/tasks.module.js';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { ContentModule } from './content/content.module.js';
     InstitutionsModule,
     AcademicsModule,
     ContentModule,
+    TasksModule,
   ],
   controllers: [AppController],
   providers: [AppService],

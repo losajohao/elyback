@@ -51,6 +51,8 @@ model Institution {
   enrollments Enrollment[]
   topics Topic[]
   materials Material[]
+  tasks Task[]
+  submissions Submission[]
   +Timestamps
 
   @@check(expression: sql`slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`, name: "institutions_slug_format")
@@ -94,6 +96,9 @@ model Membership {
   enrollments   Enrollment[]
   topics        Topic[]
   materials     Material[]
+  tasks         Task[]
+  submissions   Submission[] @relation("SubmissionStudent")
+  gradedSubmissions Submission[] @relation("SubmissionGrader")
   +Timestamps
 
   @@unique([institutionId, userId])
@@ -173,6 +178,7 @@ model Course {
   name                 String
   teachingAssignments  TeachingAssignment[]
   topics               Topic[]
+  tasks                Task[]
   +Timestamps
 
   @@unique([institutionId, id])
@@ -194,6 +200,7 @@ model Section {
   teachingAssignments TeachingAssignment[]
   enrollments   Enrollment[]
   topics        Topic[]
+  tasks         Task[]
   +Timestamps
 
   @@unique([institutionId, id])
@@ -281,5 +288,57 @@ model Material {
   @@check(expression: sql`nullif(btrim(text), '') IS NOT NULL OR url IS NOT NULL`, name: "materials_content_required")
   @@check(expression: sql`url IS NULL OR url ~* '^https?://'`, name: "materials_url_http")
   @@map("materials")
+  @@rls
+}
+
+// Tarea de un curso en una sección. Decisiones: docs/arquitectura/0005-tareas-y-entregas.md
+model Task {
+  id                  Uuid       @id @onCreate(uuid(7))
+  institutionId       Uuid       @map("institution_id")
+  institution         Institution @relation(fields: [institutionId], references: [id], onDelete: Restrict, index: false)
+  sectionId           Uuid       @map("section_id")
+  section             Section    @relation(fields: [institutionId, sectionId], references: [institutionId, id], onDelete: Restrict)
+  courseId            Uuid       @map("course_id")
+  course              Course     @relation(fields: [institutionId, courseId], references: [institutionId, id], onDelete: Restrict)
+  teacherMembershipId Uuid       @map("teacher_membership_id")
+  teacherMembership   Membership @relation(fields: [institutionId, teacherMembershipId], references: [institutionId, id], onDelete: Restrict)
+  title               String
+  description         String?
+  dueAt               DateTime   @map("due_at")
+  submissions         Submission[]
+  +Timestamps
+
+  @@unique([institutionId, id])
+  @@check(expression: sql`btrim(title) <> ''`, name: "tasks_title_nonblank")
+  @@map("tasks")
+  @@rls
+}
+
+// Entrega vigente de un alumno: una por tarea. La nota la pone un profesor del curso.
+model Submission {
+  id                   Uuid       @id @onCreate(uuid(7))
+  institutionId        Uuid       @map("institution_id")
+  institution          Institution @relation(fields: [institutionId], references: [id], onDelete: Restrict, index: false)
+  taskId               Uuid       @map("task_id")
+  task                 Task       @relation(fields: [institutionId, taskId], references: [institutionId, id], onDelete: Restrict)
+  studentMembershipId  Uuid       @map("student_membership_id")
+  studentMembership    Membership @relation("SubmissionStudent", fields: [institutionId, studentMembershipId], references: [institutionId, id], onDelete: Restrict)
+  text                 String?
+  url                  String?
+  submittedAt          DateTime   @map("submitted_at")
+  grade                Int?
+  feedback             String?
+  gradedAt             DateTime?  @map("graded_at")
+  gradedByMembershipId Uuid?      @map("graded_by_membership_id")
+  gradedByMembership   Membership? @relation("SubmissionGrader", fields: [institutionId, gradedByMembershipId], references: [institutionId, id], onDelete: Restrict)
+  +Timestamps
+
+  @@unique([institutionId, id])
+  @@unique([institutionId, taskId, studentMembershipId])
+  @@check(expression: sql`nullif(btrim(text), '') IS NOT NULL OR url IS NOT NULL`, name: "submissions_content_required")
+  @@check(expression: sql`url IS NULL OR url ~* '^https?://'`, name: "submissions_url_http")
+  @@check(expression: sql`grade IS NULL OR (grade >= 0 AND grade <= 20)`, name: "submissions_grade_range")
+  @@check(expression: sql`(grade IS NULL) = (graded_at IS NULL) AND (grade IS NULL) = (graded_by_membership_id IS NULL) AND (feedback IS NULL OR grade IS NOT NULL)`, name: "submissions_grade_complete")
+  @@map("submissions")
   @@rls
 }

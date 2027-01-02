@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { withUniqueConflict } from '../common/unique-conflict.js';
+import { CourseAccessRepository } from './course-access.repository.js';
 
 export interface TopicInput {
   title: string;
@@ -17,38 +18,10 @@ export interface MaterialInput {
 
 @Injectable()
 export class ContentRepository {
-  constructor(private readonly prisma: PrismaService) {}
-
-  private async teachingMembershipId(institutionId: string, userId: string) {
-    const membership = await this.prisma.db.orm.public.Membership.where({
-      institutionId,
-      userId,
-      status: 'active',
-    })
-      .where((candidate) =>
-        candidate.roles.some((role) => role.role.eq('teacher')),
-      )
-      .select('id')
-      .first();
-    return membership?.id;
-  }
-
-  private async requireAssignment(
-    institutionId: string,
-    userId: string,
-    sectionId: string,
-    courseId: string,
-  ) {
-    const membershipId = await this.teachingMembershipId(institutionId, userId);
-    if (!membershipId) throw new NotFoundException();
-    const assignment = await this.prisma.db.orm.public.TeachingAssignment.where(
-      { institutionId, sectionId, courseId, teacherMembershipId: membershipId },
-    )
-      .select('id')
-      .first();
-    if (!assignment) throw new NotFoundException();
-    return membershipId;
-  }
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly access: CourseAccessRepository,
+  ) {}
 
   async createTopic(
     institutionId: string,
@@ -57,7 +30,7 @@ export class ContentRepository {
     courseId: string,
     input: TopicInput,
   ) {
-    const teacherMembershipId = await this.requireAssignment(
+    const teacherMembershipId = await this.access.requireTeacher(
       institutionId,
       userId,
       sectionId,
@@ -80,7 +53,12 @@ export class ContentRepository {
     sectionId: string,
     courseId: string,
   ) {
-    await this.requireAssignment(institutionId, userId, sectionId, courseId);
+    await this.access.requireTeacher(
+      institutionId,
+      userId,
+      sectionId,
+      courseId,
+    );
     return this.prisma.db.orm.public.Topic.where({
       institutionId,
       sectionId,
@@ -107,7 +85,7 @@ export class ContentRepository {
       .select('id', 'sectionId', 'courseId')
       .first();
     if (!topic) throw new NotFoundException();
-    const teacherMembershipId = await this.requireAssignment(
+    const teacherMembershipId = await this.access.requireTeacher(
       institutionId,
       userId,
       topic.sectionId,
@@ -166,25 +144,17 @@ export class ContentRepository {
     sectionId: string,
     courseId: string,
   ) {
-    const course = await this.prisma.db.orm.public.Course.where({
-      id: courseId,
+    await this.access.requireStudent(
       institutionId,
-    })
-      .select('id')
-      .first();
-    const enrollment = await this.prisma.db.orm.public.Enrollment.where({
-      institutionId,
+      membershipId,
       sectionId,
-      studentMembershipId: membershipId,
-    })
-      .select('id')
-      .first();
-    if (!course || !enrollment) throw new NotFoundException();
+      courseId,
+    );
 
     const topics = await this.prisma.db.orm.public.Topic.where({
       institutionId,
       sectionId,
-      courseId: course.id,
+      courseId,
     })
       .orderBy([
         (topic) => topic.position.asc(),

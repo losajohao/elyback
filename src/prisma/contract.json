@@ -44,6 +44,14 @@
       "model": "Session",
       "namespace": "public"
     },
+    "submissions": {
+      "model": "Submission",
+      "namespace": "public"
+    },
+    "tasks": {
+      "model": "Task",
+      "namespace": "public"
+    },
     "teaching_assignments": {
       "model": "TeachingAssignment",
       "namespace": "public"
@@ -282,6 +290,23 @@
                 },
                 "to": {
                   "model": "Institution",
+                  "namespace": "public"
+                }
+              },
+              "tasks": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "courseId"
+                  ]
+                },
+                "to": {
+                  "model": "Task",
                   "namespace": "public"
                 }
               },
@@ -776,6 +801,36 @@
                   "namespace": "public"
                 }
               },
+              "submissions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "institutionId"
+                  ]
+                },
+                "to": {
+                  "model": "Submission",
+                  "namespace": "public"
+                }
+              },
+              "tasks": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "institutionId"
+                  ]
+                },
+                "to": {
+                  "model": "Task",
+                  "namespace": "public"
+                }
+              },
               "teachingAssignments": {
                 "cardinality": "1:N",
                 "on": {
@@ -1084,6 +1139,23 @@
                   "namespace": "public"
                 }
               },
+              "gradedSubmissions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "gradedByMembershipId"
+                  ]
+                },
+                "to": {
+                  "model": "Submission",
+                  "namespace": "public"
+                }
+              },
               "institution": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -1146,6 +1218,40 @@
                 },
                 "to": {
                   "model": "Session",
+                  "namespace": "public"
+                }
+              },
+              "submissions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "studentMembershipId"
+                  ]
+                },
+                "to": {
+                  "model": "Submission",
+                  "namespace": "public"
+                }
+              },
+              "tasks": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "teacherMembershipId"
+                  ]
+                },
+                "to": {
+                  "model": "Task",
                   "namespace": "public"
                 }
               },
@@ -1437,6 +1543,23 @@
                   "namespace": "public"
                 }
               },
+              "tasks": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "sectionId"
+                  ]
+                },
+                "to": {
+                  "model": "Task",
+                  "namespace": "public"
+                }
+              },
               "teachingAssignments": {
                 "cardinality": "1:N",
                 "on": {
@@ -1608,6 +1731,438 @@
               },
               "namespaceId": "public",
               "table": "sessions"
+            }
+          },
+          "Submission": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "feedback": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "grade": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "gradedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "gradedByMembershipId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "institutionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "studentMembershipId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "submittedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "taskId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "text": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "url": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "gradedByMembership": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "gradedByMembershipId"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Membership",
+                  "namespace": "public"
+                }
+              },
+              "institution": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "institutionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Institution",
+                  "namespace": "public"
+                }
+              },
+              "studentMembership": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "studentMembershipId"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Membership",
+                  "namespace": "public"
+                }
+              },
+              "task": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "taskId"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Task",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "feedback": {
+                  "column": "feedback"
+                },
+                "grade": {
+                  "column": "grade"
+                },
+                "gradedAt": {
+                  "column": "graded_at"
+                },
+                "gradedByMembershipId": {
+                  "column": "graded_by_membership_id"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "institutionId": {
+                  "column": "institution_id"
+                },
+                "studentMembershipId": {
+                  "column": "student_membership_id"
+                },
+                "submittedAt": {
+                  "column": "submitted_at"
+                },
+                "taskId": {
+                  "column": "task_id"
+                },
+                "text": {
+                  "column": "text"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                },
+                "url": {
+                  "column": "url"
+                }
+              },
+              "namespaceId": "public",
+              "table": "submissions"
+            }
+          },
+          "Task": {
+            "fields": {
+              "courseId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "dueAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "institutionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "sectionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "teacherMembershipId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "title": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "course": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "courseId"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Course",
+                  "namespace": "public"
+                }
+              },
+              "institution": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "institutionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Institution",
+                  "namespace": "public"
+                }
+              },
+              "section": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "sectionId"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Section",
+                  "namespace": "public"
+                }
+              },
+              "submissions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "taskId"
+                  ]
+                },
+                "to": {
+                  "model": "Submission",
+                  "namespace": "public"
+                }
+              },
+              "teacherMembership": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "institutionId",
+                    "teacherMembershipId"
+                  ],
+                  "targetFields": [
+                    "institutionId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Membership",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "courseId": {
+                  "column": "course_id"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "dueAt": {
+                  "column": "due_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "institutionId": {
+                  "column": "institution_id"
+                },
+                "sectionId": {
+                  "column": "section_id"
+                },
+                "teacherMembershipId": {
+                  "column": "teacher_membership_id"
+                },
+                "title": {
+                  "column": "title"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "tasks"
             }
           },
           "TeachingAssignment": {
@@ -2149,6 +2704,16 @@
               "kind": "rls",
               "namespaceId": "public",
               "tableName": "sessions"
+            },
+            "submissions": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "submissions"
+            },
+            "tasks": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "tasks"
             },
             "teaching_assignments": {
               "kind": "rls",
@@ -3421,6 +3986,456 @@
                 }
               ]
             },
+            "submissions": {
+              "checks": [
+                {
+                  "expression": "nullif(btrim(text), '') IS NOT NULL OR url IS NOT NULL",
+                  "name": "submissions_content_required_05cd54c1",
+                  "prefix": "submissions_content_required"
+                },
+                {
+                  "expression": "(grade IS NULL) = (graded_at IS NULL) AND (grade IS NULL) = (graded_by_membership_id IS NULL) AND (feedback IS NULL OR grade IS NOT NULL)",
+                  "name": "submissions_grade_complete_97bf3bda",
+                  "prefix": "submissions_grade_complete"
+                },
+                {
+                  "expression": "grade IS NULL OR (grade >= 0 AND grade <= 20)",
+                  "name": "submissions_grade_range_b8f1bb87",
+                  "prefix": "submissions_grade_range"
+                },
+                {
+                  "expression": "url IS NULL OR url ~* '^https?://'",
+                  "name": "submissions_url_http_49a4441a",
+                  "prefix": "submissions_url_http"
+                }
+              ],
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "feedback": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "grade": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "graded_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "graded_by_membership_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "institution_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "student_membership_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "submitted_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "task_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "text": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "url": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "submissions_institution_id_graded_by_membership_id_idx_66caeb43"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "institution_id",
+                      "graded_by_membership_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "submissions"
+                  },
+                  "target": {
+                    "columns": [
+                      "institution_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "memberships"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "submissions_institution_id_student_membership_id_idx_c95af831"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "institution_id",
+                      "student_membership_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "submissions"
+                  },
+                  "target": {
+                    "columns": [
+                      "institution_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "memberships"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "submissions_institution_id_task_id_idx_497704df"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "institution_id",
+                      "task_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "submissions"
+                  },
+                  "target": {
+                    "columns": [
+                      "institution_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "tasks"
+                  }
+                },
+                {
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "institution_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "submissions"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "institutions"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "institution_id",
+                    "graded_by_membership_id"
+                  ],
+                  "name": "submissions_institution_id_graded_by_membership_id_idx_66caeb43",
+                  "prefix": "submissions_institution_id_graded_by_membership_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "institution_id",
+                    "student_membership_id"
+                  ],
+                  "name": "submissions_institution_id_student_membership_id_idx_c95af831",
+                  "prefix": "submissions_institution_id_student_membership_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "institution_id",
+                    "task_id"
+                  ],
+                  "name": "submissions_institution_id_task_id_idx_497704df",
+                  "prefix": "submissions_institution_id_task_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "institution_id",
+                    "id"
+                  ]
+                },
+                {
+                  "columns": [
+                    "institution_id",
+                    "task_id",
+                    "student_membership_id"
+                  ]
+                }
+              ]
+            },
+            "tasks": {
+              "checks": [
+                {
+                  "expression": "btrim(title) <> ''",
+                  "name": "tasks_title_nonblank_2490964a",
+                  "prefix": "tasks_title_nonblank"
+                }
+              ],
+              "columns": {
+                "course_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "due_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "institution_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "section_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "teacher_membership_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "title": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "tasks_institution_id_course_id_idx_6d93cc5c"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "institution_id",
+                      "course_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "tasks"
+                  },
+                  "target": {
+                    "columns": [
+                      "institution_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "courses"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "tasks_institution_id_section_id_idx_73739b17"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "institution_id",
+                      "section_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "tasks"
+                  },
+                  "target": {
+                    "columns": [
+                      "institution_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "sections"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "tasks_institution_id_teacher_membership_id_idx_b4b4ba79"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "institution_id",
+                      "teacher_membership_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "tasks"
+                  },
+                  "target": {
+                    "columns": [
+                      "institution_id",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "memberships"
+                  }
+                },
+                {
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "institution_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "tasks"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "institutions"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "institution_id",
+                    "course_id"
+                  ],
+                  "name": "tasks_institution_id_course_id_idx_6d93cc5c",
+                  "prefix": "tasks_institution_id_course_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "institution_id",
+                    "section_id"
+                  ],
+                  "name": "tasks_institution_id_section_id_idx_73739b17",
+                  "prefix": "tasks_institution_id_section_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "institution_id",
+                    "teacher_membership_id"
+                  ],
+                  "name": "tasks_institution_id_teacher_membership_id_idx_b4b4ba79",
+                  "prefix": "tasks_institution_id_teacher_membership_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "institution_id",
+                    "id"
+                  ]
+                }
+              ]
+            },
             "teaching_assignments": {
               "columns": {
                 "course_id": {
@@ -3924,10 +4939,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "674da55a41b95fcd8a403a4e906d4fd09c612ddcd5f102b66c13db7f44428a32"
+    "storageHash": "9813128f7f38d90ecbad463d28d6b431d2cb628431b11c68265fb59e13941c22"
   },
   "execution": {
-    "executionHash": "a14ed7a6ce6068d8993bfe3cf79f331eb91bcbb5afb2c81ce91f8fc6c61c1376",
+    "executionHash": "64f3317c9bf5b062a343d2d3f529702ba195e650e3930740ab4c336e065782b7",
     "mutations": {
       "defaults": [
         {
@@ -4194,6 +5209,70 @@
           "ref": {
             "entry": "sessions",
             "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "submissions",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "submissions",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "tasks",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "tasks",
+            "field": "updated_at",
             "namespace": "public"
           }
         },

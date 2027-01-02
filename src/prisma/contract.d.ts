@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'674da55a41b95fcd8a403a4e906d4fd09c612ddcd5f102b66c13db7f44428a32'>;
+  StorageHashBase<'9813128f7f38d90ecbad463d28d6b431d2cb628431b11c68265fb59e13941c22'>;
 export type ExecutionHash =
-  ExecutionHashBase<'a14ed7a6ce6068d8993bfe3cf79f331eb91bcbb5afb2c81ce91f8fc6c61c1376'>;
+  ExecutionHashBase<'64f3317c9bf5b062a343d2d3f529702ba195e650e3930740ab4c336e065782b7'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -386,9 +386,10 @@ export namespace Models {
     name: FieldOutputTypes['public']['Course']['name'];
     updatedAt: FieldOutputTypes['public']['Course']['updatedAt'];
     institution: public_Institution;
+    tasks: public_Task[];
     teachingAssignments: public_TeachingAssignment[];
     topics: public_Topic[];
-    readonly [RelationKeys]?: 'institution' | 'teachingAssignments' | 'topics';
+    readonly [RelationKeys]?: 'institution' | 'tasks' | 'teachingAssignments' | 'topics';
   };
   export type public_Enrollment = {
     academicYearId: FieldOutputTypes['public']['Enrollment']['academicYearId'];
@@ -429,6 +430,8 @@ export namespace Models {
     materials: public_Material[];
     memberships: public_Membership[];
     sections: public_Section[];
+    submissions: public_Submission[];
+    tasks: public_Task[];
     teachingAssignments: public_TeachingAssignment[];
     topics: public_Topic[];
     readonly [RelationKeys]?:
@@ -439,6 +442,8 @@ export namespace Models {
       | 'materials'
       | 'memberships'
       | 'sections'
+      | 'submissions'
+      | 'tasks'
       | 'teachingAssignments'
       | 'topics';
   };
@@ -467,19 +472,25 @@ export namespace Models {
     userId: FieldOutputTypes['public']['Membership']['userId'];
     username: FieldOutputTypes['public']['Membership']['username'];
     enrollments: public_Enrollment[];
+    gradedSubmissions: public_Submission[];
     institution: public_Institution;
     materials: public_Material[];
     roles: public_MembershipRole[];
     sessions: public_Session[];
+    submissions: public_Submission[];
+    tasks: public_Task[];
     teachingAssignments: public_TeachingAssignment[];
     topics: public_Topic[];
     user: public_User;
     readonly [RelationKeys]?:
       | 'enrollments'
+      | 'gradedSubmissions'
       | 'institution'
       | 'materials'
       | 'roles'
       | 'sessions'
+      | 'submissions'
+      | 'tasks'
       | 'teachingAssignments'
       | 'topics'
       | 'user';
@@ -504,10 +515,17 @@ export namespace Models {
     enrollments: public_Enrollment[];
     grade: public_Grade;
     institution: public_Institution;
+    tasks: public_Task[];
     teachingAssignments: public_TeachingAssignment[];
     topics: public_Topic[];
     readonly [RelationKeys]?:
-      'academicYear' | 'enrollments' | 'grade' | 'institution' | 'teachingAssignments' | 'topics';
+      | 'academicYear'
+      | 'enrollments'
+      | 'grade'
+      | 'institution'
+      | 'tasks'
+      | 'teachingAssignments'
+      | 'topics';
   };
   export type public_Session = {
     createdAt: FieldOutputTypes['public']['Session']['createdAt'];
@@ -519,6 +537,45 @@ export namespace Models {
     membership: public_Membership | null;
     user: public_User;
     readonly [RelationKeys]?: 'membership' | 'user';
+  };
+  export type public_Submission = {
+    createdAt: FieldOutputTypes['public']['Submission']['createdAt'];
+    feedback: FieldOutputTypes['public']['Submission']['feedback'];
+    grade: FieldOutputTypes['public']['Submission']['grade'];
+    gradedAt: FieldOutputTypes['public']['Submission']['gradedAt'];
+    gradedByMembershipId: FieldOutputTypes['public']['Submission']['gradedByMembershipId'];
+    id: FieldOutputTypes['public']['Submission']['id'];
+    institutionId: FieldOutputTypes['public']['Submission']['institutionId'];
+    studentMembershipId: FieldOutputTypes['public']['Submission']['studentMembershipId'];
+    submittedAt: FieldOutputTypes['public']['Submission']['submittedAt'];
+    taskId: FieldOutputTypes['public']['Submission']['taskId'];
+    text: FieldOutputTypes['public']['Submission']['text'];
+    updatedAt: FieldOutputTypes['public']['Submission']['updatedAt'];
+    url: FieldOutputTypes['public']['Submission']['url'];
+    gradedByMembership: public_Membership | null;
+    institution: public_Institution;
+    studentMembership: public_Membership;
+    task: public_Task;
+    readonly [RelationKeys]?: 'gradedByMembership' | 'institution' | 'studentMembership' | 'task';
+  };
+  export type public_Task = {
+    courseId: FieldOutputTypes['public']['Task']['courseId'];
+    createdAt: FieldOutputTypes['public']['Task']['createdAt'];
+    description: FieldOutputTypes['public']['Task']['description'];
+    dueAt: FieldOutputTypes['public']['Task']['dueAt'];
+    id: FieldOutputTypes['public']['Task']['id'];
+    institutionId: FieldOutputTypes['public']['Task']['institutionId'];
+    sectionId: FieldOutputTypes['public']['Task']['sectionId'];
+    teacherMembershipId: FieldOutputTypes['public']['Task']['teacherMembershipId'];
+    title: FieldOutputTypes['public']['Task']['title'];
+    updatedAt: FieldOutputTypes['public']['Task']['updatedAt'];
+    course: public_Course;
+    institution: public_Institution;
+    section: public_Section;
+    submissions: public_Submission[];
+    teacherMembership: public_Membership;
+    readonly [RelationKeys]?:
+      'course' | 'institution' | 'section' | 'submissions' | 'teacherMembership';
   };
   export type public_TeachingAssignment = {
     courseId: FieldOutputTypes['public']['TeachingAssignment']['courseId'];
@@ -579,6 +636,8 @@ export declare const models: {
     MembershipRole: Models.public_MembershipRole;
     Section: Models.public_Section;
     Session: Models.public_Session;
+    Submission: Models.public_Submission;
+    Task: Models.public_Task;
     TeachingAssignment: Models.public_TeachingAssignment;
     Topic: Models.public_Topic;
     User: Models.public_User;
@@ -1436,6 +1495,312 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly submissions: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly feedback: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly grade: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly graded_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly graded_by_membership_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly institution_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly student_membership_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly submitted_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly task_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly text: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly url: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['institution_id', 'id'] },
+                {
+                  readonly columns: readonly ['institution_id', 'task_id', 'student_membership_id'];
+                },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'submissions_institution_id_graded_by_membership_id_idx_66caeb43';
+                  readonly prefix: 'submissions_institution_id_graded_by_membership_id_idx';
+                  readonly columns: readonly ['institution_id', 'graded_by_membership_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'submissions_institution_id_student_membership_id_idx_c95af831';
+                  readonly prefix: 'submissions_institution_id_student_membership_id_idx';
+                  readonly columns: readonly ['institution_id', 'student_membership_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'submissions_institution_id_task_id_idx_497704df';
+                  readonly prefix: 'submissions_institution_id_task_id_idx';
+                  readonly columns: readonly ['institution_id', 'task_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'submissions';
+                    readonly columns: readonly ['institution_id', 'graded_by_membership_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'memberships';
+                    readonly columns: readonly ['institution_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'submissions';
+                    readonly columns: readonly ['institution_id', 'student_membership_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'memberships';
+                    readonly columns: readonly ['institution_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'submissions';
+                    readonly columns: readonly ['institution_id', 'task_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'tasks';
+                    readonly columns: readonly ['institution_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'submissions';
+                    readonly columns: readonly ['institution_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'institutions';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly tasks: {
+              columns: {
+                readonly course_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly due_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly institution_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly section_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly teacher_membership_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['institution_id', 'id'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'tasks_institution_id_course_id_idx_6d93cc5c';
+                  readonly prefix: 'tasks_institution_id_course_id_idx';
+                  readonly columns: readonly ['institution_id', 'course_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'tasks_institution_id_section_id_idx_73739b17';
+                  readonly prefix: 'tasks_institution_id_section_id_idx';
+                  readonly columns: readonly ['institution_id', 'section_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'tasks_institution_id_teacher_membership_id_idx_b4b4ba79';
+                  readonly prefix: 'tasks_institution_id_teacher_membership_id_idx';
+                  readonly columns: readonly ['institution_id', 'teacher_membership_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'tasks';
+                    readonly columns: readonly ['institution_id', 'course_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'courses';
+                    readonly columns: readonly ['institution_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'tasks';
+                    readonly columns: readonly ['institution_id', 'section_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'sections';
+                    readonly columns: readonly ['institution_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'tasks';
+                    readonly columns: readonly ['institution_id', 'teacher_membership_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'memberships';
+                    readonly columns: readonly ['institution_id', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'tasks';
+                    readonly columns: readonly ['institution_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'institutions';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly teaching_assignments: {
               columns: {
                 readonly course_id: {
@@ -1816,6 +2181,11 @@ type ContractBase = Omit<
     };
     readonly sections: { readonly namespace: 'public' & NamespaceId; readonly model: 'Section' };
     readonly sessions: { readonly namespace: 'public' & NamespaceId; readonly model: 'Session' };
+    readonly submissions: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Submission';
+    };
+    readonly tasks: { readonly namespace: 'public' & NamespaceId; readonly model: 'Task' };
     readonly teaching_assignments: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'TeachingAssignment';
@@ -1948,6 +2318,14 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['institutionId'];
                   readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly tasks: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Task' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'id'];
+                  readonly targetFields: readonly ['institutionId', 'courseId'];
                 };
               };
               readonly teachingAssignments: {
@@ -2274,6 +2652,25 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['institutionId'];
                 };
               };
+              readonly submissions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Submission';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['institutionId'];
+                };
+              };
+              readonly tasks: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Task' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['institutionId'];
+                };
+              };
               readonly teachingAssignments: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2467,6 +2864,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['institutionId', 'studentMembershipId'];
                 };
               };
+              readonly gradedSubmissions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Submission';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'id'];
+                  readonly targetFields: readonly ['institutionId', 'gradedByMembershipId'];
+                };
+              };
               readonly institution: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2510,6 +2918,25 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['membershipId'];
+                };
+              };
+              readonly submissions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Submission';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'id'];
+                  readonly targetFields: readonly ['institutionId', 'studentMembershipId'];
+                };
+              };
+              readonly tasks: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Task' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'id'];
+                  readonly targetFields: readonly ['institutionId', 'teacherMembershipId'];
                 };
               };
               readonly teachingAssignments: {
@@ -2693,6 +3120,14 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly tasks: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Task' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'id'];
+                  readonly targetFields: readonly ['institutionId', 'sectionId'];
+                };
+              };
               readonly teachingAssignments: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2798,6 +3233,277 @@ type ContractBase = Omit<
                 readonly membershipId: { readonly column: 'membership_id' };
                 readonly tokenHash: { readonly column: 'token_hash' };
                 readonly userId: { readonly column: 'user_id' };
+              };
+            };
+          };
+          readonly Submission: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly feedback: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly grade: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly gradedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly gradedByMembershipId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly institutionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly studentMembershipId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly submittedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly taskId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly text: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly url: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly gradedByMembership: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Membership';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'gradedByMembershipId'];
+                  readonly targetFields: readonly ['institutionId', 'id'];
+                };
+              };
+              readonly institution: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Institution';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['institutionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly studentMembership: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Membership';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'studentMembershipId'];
+                  readonly targetFields: readonly ['institutionId', 'id'];
+                };
+              };
+              readonly task: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Task' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'taskId'];
+                  readonly targetFields: readonly ['institutionId', 'id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'submissions';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly feedback: { readonly column: 'feedback' };
+                readonly grade: { readonly column: 'grade' };
+                readonly gradedAt: { readonly column: 'graded_at' };
+                readonly gradedByMembershipId: { readonly column: 'graded_by_membership_id' };
+                readonly id: { readonly column: 'id' };
+                readonly institutionId: { readonly column: 'institution_id' };
+                readonly studentMembershipId: { readonly column: 'student_membership_id' };
+                readonly submittedAt: { readonly column: 'submitted_at' };
+                readonly taskId: { readonly column: 'task_id' };
+                readonly text: { readonly column: 'text' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+                readonly url: { readonly column: 'url' };
+              };
+            };
+          };
+          readonly Task: {
+            readonly fields: {
+              readonly courseId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly description: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly dueAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly institutionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly sectionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly teacherMembershipId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly course: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Course';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'courseId'];
+                  readonly targetFields: readonly ['institutionId', 'id'];
+                };
+              };
+              readonly institution: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Institution';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['institutionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly section: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Section';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'sectionId'];
+                  readonly targetFields: readonly ['institutionId', 'id'];
+                };
+              };
+              readonly submissions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Submission';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'id'];
+                  readonly targetFields: readonly ['institutionId', 'taskId'];
+                };
+              };
+              readonly teacherMembership: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Membership';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['institutionId', 'teacherMembershipId'];
+                  readonly targetFields: readonly ['institutionId', 'id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'tasks';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly courseId: { readonly column: 'course_id' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly description: { readonly column: 'description' };
+                readonly dueAt: { readonly column: 'due_at' };
+                readonly id: { readonly column: 'id' };
+                readonly institutionId: { readonly column: 'institution_id' };
+                readonly sectionId: { readonly column: 'section_id' };
+                readonly teacherMembershipId: { readonly column: 'teacher_membership_id' };
+                readonly title: { readonly column: 'title' };
+                readonly updatedAt: { readonly column: 'updated_at' };
               };
             };
           };
@@ -3388,6 +4094,56 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'sessions';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'submissions';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'submissions';
+            readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'tasks';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'tasks';
+            readonly field: 'updated_at';
             readonly namespace: 'public';
           };
         },
