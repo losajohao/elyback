@@ -1,4 +1,4 @@
-﻿import { Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { hashPassword } from '../auth/password-hasher.js';
 import { CreateStudentDto } from './dto/create-student.dto.js';
 import { CreateTeacherDto } from './dto/create-teacher.dto.js';

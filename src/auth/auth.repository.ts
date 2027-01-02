@@ -1,4 +1,4 @@
-﻿import { Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PrismaService, type PrismaClient } from '../prisma/prisma.service.js';
 
 type TransactionCallback = Parameters<PrismaClient['transaction']>[0];
